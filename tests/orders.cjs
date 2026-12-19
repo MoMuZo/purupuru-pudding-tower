@@ -77,11 +77,18 @@ async function run(){
    // 通常モードは12段で終了せず、金の実で倒壊にも耐える。
    await check(()=>{
      reset()
-     for(let j=0;j<9;j++)place(fruitSide()*12)
-     place(16);place(-16)
+     // 通常モードの8〜11段目はつるつるゾーン。滑る分だけ手前に落とす。
+     window.put=dx=>place(dx-slip())
+     for(let j=0;j<9;j++)put(fruitSide()*12)
+     window.zoneAtNine=[ruleAt(7),ruleAt(8),ruleAt(11),ruleAt(12),ruleAt(18),ruleAt(28),ruleAt(38)]
+     put(16);put(-16)
    })
+   assert.deepEqual(await check(()=>zoneAtNine),[null,'ice','ice',null,'dark','rush','ice'])
    assert.deepEqual(await check(()=>[saves,fruitCount,mode]),[1,0,'move'])
-   await check(()=>{for(let j=0;j<30;j++)place(0)})
+   // ゾーンをぬけると揺れが1.5回復する。
+   await check(()=>{wobble=4;put(0)})
+   assert.deepEqual(await check(()=>[stack.length,zoneNote,wobble<=1.5]),[12,'ゾーン突破！ ゆれ回復',true])
+   await check(()=>{for(let j=0;j<29;j++)put(0)})
    assert.deepEqual(await check(()=>[stack.length,mode]),[41,'move'])
    // 左右とも同じフレームに着地したら、レーンの更新順で勝敗を決めない。
    await check(()=>{reset();$('versus').click();$('duo').click();raceInput(0)})

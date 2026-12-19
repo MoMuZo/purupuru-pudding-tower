@@ -77,7 +77,7 @@ const berry=flavor([0xd8615f,0xfe8990,0xffb9bc,0xffc5bf,0xff9999,0xffede5])
 const matcha=flavor([0x669853,0x90bf59,0xc3e875,0xd0ec88,0xadde6a,0xf3ffd0])
 const frost=flavor([0x5f9fd6,0x94cdf0,0xd2efff,0xe2f6ff,0xb7e2fa,0xffffff])
 // つるつるの注文では、ひんやりした色のプリンになる
-const atLevel=i=>order?.rule==='ice'?frost:(i+1)%10===0?matcha:(i+1)%5===0?berry:puds
+const atLevel=i=>ruleAt(i)==='ice'?frost:(i+1)%10===0?matcha:(i+1)%5===0?berry:puds
 const plate=rim(sprite(91,23,({oval,r})=>{
  oval(45,13,35,7,'#6495c7');oval(45,12,34,7,'#97d7ea')
  oval(45,11,43,8,'#6bb3de');oval(45,9,43,8,'#c6f7ff');oval(45,8,42,7,'#fffef4')

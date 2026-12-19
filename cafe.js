@@ -15,6 +15,11 @@ const orders=[
   wish:'ぴったりを2回連続',thanks:'夜のプリンは格別だにゃ。'}
 ]
 let order=null,hat=-1,medals=[],delivered=false
+// 通常モードでは8段目から、10段ごとに4段ぶんの「空のゾーン」に入る。しかけは注文と同じ3種類
+const zones=['ice','dark','rush'],zoneNames={ice:'つるつる雲',dark:'まっくら雲',rush:'とっぷう'}
+function zoneAt(n){const k=n-8;return k>=0&&k%10<4?zones[Math.floor(k/10)%3]:null}
+// n段積んだ状態で次に落とすプリンに付くしかけ
+const ruleAt=n=>order?order.rule:zoneAt(n)
 const menu=document.getElementById('menu')
 const indexOfOrder=()=>orders.indexOf(order)
 const allGold=()=>medals.every(rank=>rank===2)

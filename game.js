@@ -69,7 +69,8 @@ function target(){
 }
 // しかけ付きの注文用。remain は特急の残り秒、slide はつるつるで滑る量
 let remain=0,ticking=false,timeUp=false,dirX=1,slide=0,slid=0,shade
-const slip=()=>order?.rule==='ice'?dirX*6:0
+const slip=()=>ruleAt(stack.length)==='ice'?dirX*6:0
+let zoneNote='',noteTime=0,zoneSeen=-1
 // 滑ったあとに止まる位置。金の実の判定と点線の色はここで決める
 const aimX=()=>x+(mode==='move'?slip():mode==='fall'?slide:0)
 function onFruit(){
@@ -80,6 +81,7 @@ function buzz(v){try{navigator.vibrate?.(v)}catch{}}
 function reset(nextOrder=null){
  order=nextOrder;delivered=false
  remain=order?.time||0;ticking=false;timeUp=false;slide=0;slid=0
+ zoneNote='';noteTime=0;zoneSeen=-1
  document.body.classList.remove('serving')
  mode='move';phase=-.35;x=-14;timer=0;scroll=0;stack=[];particles=[];initialBest=best
  wobble=0;amp=0;combo=0;perfects=0;pace=1;swayTime=0;maxCombo=0
@@ -107,11 +109,22 @@ function panel(end){
  $('rescues').textContent='金の実 '+(saves*capacity+fruitCount)+'個　復活 '+saves+'回'
  $('receipt').hidden=true
  $('choose').hidden=!order
+ $('share').hidden=!end||!!order||!stack.length
+ $('share').textContent='結果をシェア'
  $('choose').textContent='注文を選び直す'
  $('resume').textContent=end?'もういちど':stack.length||order?'つづける':'あそぶ！'
  if(order&&end)orderReceipt()
  dialog.returnValue=''
  dialog.showModal()
+}
+// 結果を文章で共有する。共有機能がなければコピーする
+$('share').onclick=async()=>{
+ const text='🍮 ぷるぷるプリンタワーで'+stack.length+'段！\nぴったり'+perfects+'回・最大'+maxCombo+'連続'
+ const url=location.protocol.startsWith('http')?location.href:''
+ try{
+   if(navigator.share)await navigator.share(url?{text,url}:{text})
+   else{await navigator.clipboard.writeText(text+(url?'\n'+url:''));$('share').textContent='コピーしたよ！'}
+ }catch{}
 }
 $('help').onclick=()=>{if(mode!=='serve')panel(false)}
 $('resume').onclick=()=>dialog.close(order&&delivered&&fulfilled()?'menu':'resume')
@@ -193,6 +206,16 @@ function spawn(n){
  // 10段目からは動きに緩急がつく。プラスだと真ん中で速く、マイナスだと端で速い
  bend=n<10?0:(Math.random()*.65-.4)*Math.min(1,.4+(n-10)/10)
 
+ // ゾーンの出入りを知らせる。ぬけたら揺れが回復する
+ if(!order&&n!==zoneSeen){
+   zoneSeen=n
+   const now=zoneAt(n),was=zoneAt(n-1)
+   if(now&&now!==was){zoneNote=zoneNames[now]+'ゾーン！';noteTime=2;tune([523,494,440],.09,.16)}
+   else if(!now&&was){
+     wobble=Math.max(0,wobble-1.5);gauge()
+     zoneNote='ゾーン突破！ ゆれ回復';noteTime=2;tune([659,784,1047,1319],.07,.18)
+   }
+ }
  const side=n<5?(n%2?1:-1):Math.random()<.5?1:-1
  pace=n<5?1:.88+Math.random()*.3
  mode='move';phase=side*Math.PI/2;timer=0
@@ -200,7 +223,7 @@ function spawn(n){
 }
 function move(n,dt){
  const before=x
- phase+=dt*speed(n)*pace*(order?.rule==='rush'?1.35:1)
+ phase+=dt*speed(n)*pace*(ruleAt(n)==='rush'?(order?1.35:1.3):1)
  const center=stack.at(-1)||0
  const range=Math.min(W/P/2-24,n?57:52)
  const offset=Math.max(-range+33,Math.min(range-33,center*.55))
@@ -208,7 +231,7 @@ function move(n,dt){
  if(dt&&x!==before)dirX=Math.sign(x-before)
 }
 function update(dt){
- clock+=dt;timer+=dt
+ clock+=dt;timer+=dt;noteTime=Math.max(0,noteTime-dt)
  let n=stack.length
  // 落下中は狙いを固定。タップ時の点線と実際の着地点が一致する。
  if(mode!=='fall'){
@@ -344,7 +367,7 @@ function draw(){
    ctx.restore()
  }
  for(let q of particles){put(q.k?shine:star,center+q.x*P,dest+P*(q.y+gap),P*Math.min(.73,q.life*3))}
- if(order?.rule==='dark'){
+ if(ruleAt(n)==='dark'&&!crashed){
    // 粗いマスで暗がりを描き、プリンの周りだけ明るくする。タワーの上はほんのり見える
    const cell=2*P,w=Math.ceil(W/cell),h=Math.ceil(H/cell)
    shade??=document.createElement('canvas')
@@ -362,12 +385,13 @@ function draw(){
    glow(center+(n?stack[n-1]+sway(n-1,n):0)*P,dest+10*P,lit?24:40,lit?.3:.95)
    ctx.drawImage(shade,0,0,w*cell,h*cell)
  }
- if(order&&!n&&mode==='move'&&order.intro){
+ const banner=order&&!n&&mode==='move'?order.intro:noteTime&&mode==='move'?zoneNote:''
+ if(banner){
    ctx.font='bold '+Math.round(P*7)+'px dot,monospace';ctx.textAlign='center';ctx.lineWidth=P*1.5;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.fillStyle='#fff675'
-   const size=Math.min(1,(W-8*P)/ctx.measureText(order.intro).width)
+   const size=Math.min(1,(W-8*P)/ctx.measureText(banner).width)
    ctx.font='bold '+Math.round(P*7*size)+'px dot,monospace'
    const y=start+(26+Math.sin(clock*3))*P
-   ctx.strokeText(order.intro,center,y);ctx.fillText(order.intro,center,y)
+   ctx.strokeText(banner,center,y);ctx.fillText(banner,center,y)
  }
  if(mode==='land'&&(perfect||picked||saved)){
    ctx.font='bold '+Math.round(P*7)+'px dot,monospace';ctx.textAlign='center';ctx.lineWidth=P*1.5;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.fillStyle='#fff675'

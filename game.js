@@ -35,7 +35,7 @@ function tune(notes,d=.07,len=.12){
  })
  }catch{}
 }
-$('audio').onclick=()=>{sound=!sound;save('sound',+sound);$('audio').setAttribute('aria-pressed',sound);tune([660,880])}
+// 音のボタンの動作は music.js にある
 let mode,clock=0,timer,phase,x,stack,particles,scroll,perfect,initialBest,missDir
 let wobble,amp,combo,perfects,pace,swayTime,maxCombo
 let fruitCount,saves,picked,saved,crashed,debris,bend
@@ -430,6 +430,8 @@ function frame(now){
    const dt=Math.min(.05,(now-last)/1000)
    if(duel)updateRace(dt)
    else update(dt)
+   // music.js の読み込みが遅れても、描画ループは止めない
+   if(typeof musicTick==='function')musicTick(dt)
    draw()
  }
  last=now;requestAnimationFrame(frame)

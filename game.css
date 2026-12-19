@@ -373,3 +373,7 @@ dialog button{font-size:1.4em!important;margin:auto}
  #skyGift{width:2.4em}
  .gift{justify-content:center}
 }
+
+/* 音楽が流れる設定のときは、音のボタンに音符を添える */
+#audio{position:relative}
+#audio[data-music='1']::after{content:'♪';position:absolute;right:.18em;top:.02em;font-size:.95em;line-height:1;color:#ff596e;-webkit-text-stroke:.03em}

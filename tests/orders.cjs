@@ -8,7 +8,7 @@ const {chromium}=require('playwright')
 const types={html:'text/html',woff:'font/woff',css:'text/css',js:'application/javascript'}
 const server=http.createServer((req,res)=>{
  const file=req.url.slice(1)
- if(!['art.js','duel.js','training.js','game.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
+ if(!['art.js','duel.js','training.js','game.js','music.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
    res.writeHead(404).end()
    return
  }
@@ -209,6 +209,27 @@ async function run(){
      startRace(opponents[1])
      return [duel.help,...duel.lanes.map(hasCream)]
    }),[-1,false,false])
+   // 音のボタンは、音楽と効果音 → 効果音のみ → 音なし の順に切り替わり、設定は保存される。
+   const audio=()=>check(()=>[sound,music,$('audio').dataset.music,$('audio').getAttribute('aria-label')])
+   assert.deepEqual(await audio(),[true,true,'1','音楽と効果音'])
+   await check(()=>$('audio').click())
+   assert.deepEqual(await audio(),[true,false,'0','効果音のみ'])
+   await check(()=>$('audio').click())
+   assert.deepEqual(await audio(),[false,false,'0','音なし'])
+   await page.reload()
+   assert.deepEqual(await audio(),[false,false,'0','音なし'])
+   await check(()=>$('audio').click())
+   assert.deepEqual(await audio(),[true,true,'1','音楽と効果音'])
+   // BGMは8分音符ごとに進み、タイトルで止まっている間は鳴らない。
+   await check(()=>{
+     window.played=[]
+     ac={state:'running',currentTime:0,destination:{},createGain:()=>({gain:{},connect(){}})}
+     playStep=(out,step,when,mood)=>played.push([step,Math.round(mood.tempo)])
+     for(let i=0;i<60;i++)musicTick(1/60)
+   })
+   assert.deepEqual(await check(()=>played),[])
+   await check(()=>{place(0);for(let i=0;i<60;i++)musicTick(1/60)})
+   assert.deepEqual(await check(()=>[played.length,played[0],played.at(-1)]),[4,[0,105],[3,105]])
    assert.deepEqual(errors,[])
    console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード、空の教室、CPU・ふたり対戦、ホイップ、おじゃま解除 OK')
  }finally{

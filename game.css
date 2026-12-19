@@ -88,3 +88,80 @@ dialog button{font-size:1.4em!important;margin:auto}
  #tray{top:8px}.fruits{margin-bottom:2px}
  #guide{font-size:14px;line-height:1.42}
 }
+
+/* 注文モード */
+[hidden]{display:none!important}
+.actions{display:flex;justify-content:center;align-items:stretch;gap:.7em}
+.actions .main,#cafe{width:7.65em;height:2.25em}
+#cafe{font-size:.88em;width:8.7em;height:auto;-webkit-text-stroke:.05em;gap:.3em}
+#host{width:1.8em}
+.simple{margin:.9em auto 0;font-size:1em!important;text-decoration:underline;text-underline-offset:.23em;line-height:1.65;background:none;color:#86394b}
+#menu{padding:1.05em 1.35em 1.15em;max-height:92dvh;overflow:auto;width:24em}
+#menu h2{margin:.15em 0 .12em}
+.subtitle{margin-bottom:.85em}
+#orders{display:grid;gap:.65em}
+.order{font-size:1em!important;background:#ffecd1;display:grid;width:100%;grid-template-columns:3.7em 1fr auto;padding:.4em .65em;gap:.55em;text-align:left;border:.16em solid var(--ink);box-shadow:0 .17em var(--ink);line-height:1.46}
+.order:nth-child(2){background:#ffdcdf}
+.order:nth-child(3){background:#e1f2cc}
+.order canvas{width:100%}
+.order b{font-size:1.18em;display:block}
+.order small{font-size:.94em}
+.order em{font-size:.9em;font-style:normal;display:block;background:#fff8e6;border:.14em solid;padding:.1em .32em}
+.order[data-rank='2'] em{background:#ffe156;color:#763921}
+#menu .tip{font-size:.9em;line-height:1.6;margin:.95em -.5em .5em}
+#wardrobe h3{font-size:1em;margin:.5em auto .38em}
+#options{display:flex;justify-content:center;gap:.4em}
+#options button{font-size:.9em!important;display:flex;flex-direction:column;background:#fff7eb;width:5em;gap:.16em;border:2px solid #cdb29a;padding:.28em 0;margin:0}
+#options [aria-pressed=true]{border-color:var(--ink);background:#ffdf71}
+#options canvas{height:1.38em}
+#ticket{position:absolute;bottom:max(3.2dvh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.72em;padding:.46em .9em;pointer-events:none;font-size:clamp(14px,min(3.75vw,2.3dvh),22px);white-space:nowrap;-webkit-text-stroke:.04em}
+#guest{width:3.25em}
+#goal{margin-left:.75em;font-weight:bold}
+#extra{padding:.3em .6em;background:#ffe2d2;border:2px solid #a57060}
+.achieved #extra{background:#ffdf59;border-color:var(--ink)}
+.track{background:#efcdac;height:.45em;margin-top:.22em}
+.track i{display:block;height:100%;background:#ff5875;transition:width .3s}
+#stamp{margin-top:.8em;background:#ffeab6;padding:.5em .16em}
+#prize{font-size:.96em}
+@media(max-width:620px){
+ .controls{font-size:min(5.35vw,4.4dvh)}
+ .actions .main,#cafe{min-height:44px}
+ #menu{padding:.8em .8em 1em;font-size:clamp(14px,3.85vw,17px)}
+ #menu .tip{margin-inline:0}
+ .order{grid-template-columns:3em 1fr auto;padding:.38em .45em;gap:.36em}
+ #ticket{gap:.45em;padding:.38em .55em}
+ #guest{width:2.8em}
+ #extra{padding:.22em .35em}
+}
+@media(max-height:530px){
+ #ticket{font-size:13px;padding:.16em .6em;bottom:4dvh}
+ #guest{width:2.4em}
+ .controls{font-size:min(5.1vw,5.5dvh)}
+ #menu{padding:.3em .75em .5em;font-size:14px}
+ #orders{gap:.45em}
+ .order{grid-template-columns:2.75em 1fr auto;padding:.15em .5em}
+ #menu .tip{margin:.55em 0 .1em}
+ #menu .simple{margin-top:.4em}
+}
+
+.serving #tray,.serving #scores,.serving nav{display:none}
+.simple{border:0}
+.order:focus-visible{outline-offset:1px;outline-width:3px}
+#menu .tip{font-size:max(13px,.9em)}
+#options button{min-width:0}
+@media(max-height:655px) and (max-aspect-ratio:1/1){
+ #scores{padding:.1em .5em .25em;font-size:12px}
+ #scores div+div{padding-top:.16em;font-size:1em}
+ #count{font-size:1.6em}
+}
+@media(max-height:520px) and (min-aspect-ratio:3/2){
+ #menu{width:min(94vw,43em);padding:.65em 1.25em}
+ #orders{grid-template-columns:repeat(3,1fr);gap:.7em}
+ .order{grid-template-columns:1fr;text-align:center;justify-items:center;gap:0;padding:.3em}
+ .order canvas{width:3.25em}
+ .order em{margin-top:.2em;font-size:.85em}
+ #menu:has(#wardrobe:not([hidden])) .tip,#menu .subtitle{display:none}
+ #menu #menuTitle{margin:0 0 .45em}
+ #wardrobe{display:flex;justify-content:center;align-items:center;gap:1em;margin-top:.9em}
+ #wardrobe h3{margin:0}
+}

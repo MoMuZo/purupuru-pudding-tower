@@ -233,3 +233,77 @@ const wing=rim(sprite(19,15,({band,r})=>{
  band(2,[[1,4,1],[1,7,1],[2,10,1],[4,11,1],[8,9,1]],milk)
  r(4,7,11,1,milk);r(6,8,10,1,milk);r(9,10,7,1,milk)
 }),ink)
+
+// 喫茶店のお客さん。耳だけの絵はクリア特典にも使う。
+const coats=['#ffa755','#fff7eb','#c88055']
+const shadows=['#dd6d30','#edb7ac','#935039']
+function earPair(kind){
+ return rim(sprite(36,17,({oval,r,line})=>{
+   const color=coats[kind]
+   for(const flip of [false,true]){
+     const box=(x,y,w,h,c)=>r(flip?36-x-w:x,y,w,h,c)
+     const round=(x,y,a,b,c)=>oval(flip?35-x:x,y,a,b,c)
+     if(kind===0){
+       for(let i=0;i<10;i++)box(5,3+i,2+i,1,color)
+       for(let i=0;i<6;i++)box(7,7+i,1+i,1,'#ff817b')
+       box(5,4,1,6,'#ffe09e')
+     }else if(kind===1){
+       round(10,8,4,7,color)
+       round(10,9,2,5,'#ff9fa3')
+       box(9,5,1,5,'#ffcdca')
+     }else{
+       round(8,8,6,6,color)
+       round(8,9,4,4,'#874438')
+       round(8,9,3,3,'#ffc47b')
+     }
+   }
+ }),ink)
+}
+const ears=coats.map((_,kind)=>earPair(kind))
+function customer(kind,happy){
+ const color=coats[kind]
+ return sprite(40,38,({put,oval,r})=>{
+   put(ears[kind],2,0)
+   put(rim(sprite(40,38,({r,oval,band})=>{
+     oval(19,22,15,11,shadows[kind]);oval(19,21,15,11,color)
+     r(12,10,15,3,color)
+     if(kind===0){
+       for(const x of [15,19,23])r(x,10,2,x===19?5:3,'#d77635')
+       oval(19,27,10,5,'#ffecc1')
+       for(let x of [4,31]){r(x,19,4,2,'#d77635');r(x,23,4,2,'#d77635')}
+     }
+     if(kind===2)oval(19,25,7,5,'#ffe5ae')
+     for(const x of [12,26]){
+       if(happy){r(x-2,21,5,1,ink);r(x-1,20,3,1,ink)}
+       else {r(x-1,19,3,4,ink);r(x-1,19,1,1,milk)}
+       r(x+(x<19?-4:0),24,5,2,'#ff9083')
+     }
+     r(18,23,3,2,kind===1?'#e76877':ink)
+     r(19,25,1,2,ink);r(16,26,3,1,ink);r(20,26,3,1,ink)
+     r(15,25,1,1,ink);r(23,25,1,1,ink)
+     if(happy){r(17,27,5,2,ink);r(18,28,3,1,'#ff8593')}
+   }),ink),0,0)
+   for(let x of [7,24])put(rim(sprite(11,9,({oval,r})=>{
+      oval(5,4,4,3,color);r(3,5,1,2,shadows[kind]);r(6,5,1,2,shadows[kind])
+   }),ink),x,28)
+ })
+}
+const customers=coats.map((_,i)=>[customer(i,false),customer(i,true)])
+const love=rim(sprite(15,14,({r,band})=>{
+ r(2,2,4,1,pink);r(9,2,4,1,pink)
+ r(1,3,6,2,pink);r(8,3,6,2,pink)
+ band(5,[[1,13,2],[2,11,1],[3,9,1],[4,7,1],[5,5,1],[6,3,1],[7,1,1]],'#fa5369')
+ r(3,3,2,2,milk)
+}),ink)
+
+const crown=rim(sprite(36,17,({oval,r,line})=>{
+ for(let i=0;i<9;i++){
+   r(6+Math.floor(i/4),4+i,2+i,1,'#ffce32')
+   r(28-i-Math.floor(i/4),4+i,2+i,1,'#ffce32')
+   r(17-i,3+i,2+i*2,1,'#ffe457')
+ }
+ r(8,11,20,4,'#eb8b23');r(8,11,20,2,'#fff18a')
+ for(const [x,y] of [[6,4],[17,2],[29,4]])oval(x,y,1,1,'#ffef61')
+ r(16,8,4,5,'#b63c44');r(17,8,3,4,'#ff5364');r(17,9,1,1,milk)
+ r(10,10,2,2,'#48abbf');r(24,10,2,2,'#48abbf')
+}),ink)

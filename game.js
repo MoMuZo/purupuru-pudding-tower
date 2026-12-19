@@ -72,15 +72,20 @@ function onFruit(){
  return !!side&&Math.abs(x-target()-side*fruitOffset)<=fruitRadius
 }
 function buzz(v){try{navigator.vibrate?.(v)}catch{}}
-function reset(){
+function reset(nextOrder=null){
+ order=nextOrder;delivered=false
+ document.body.classList.remove('serving')
  mode='move';phase=-.35;x=-14;timer=0;scroll=0;stack=[];particles=[];initialBest=best
  wobble=0;amp=0;combo=0;perfects=0;pace=1;swayTime=0;maxCombo=0
  fruitCount=0;saves=0;picked=false;saved=false;crashed=false;debris=[];bend=0;refreshTray();gauge()
- $('count').textContent=0;document.body.classList.remove('playing')
+ $('count').textContent=0
+ document.body.classList.toggle('playing',!!order)
+ updateTicket()
 }
+initCafe()
 reset()
 function drop(){
- if(mode!=='move'||dialog.open)return
+ if(mode!=='move'||dialog.open||menu.open)return
  mode='fall';timer=0;tune([620,420,300],.043)
 }
 function panel(end){
@@ -92,17 +97,27 @@ function panel(end){
  $('detail').hidden=!stack.length
  $('accuracy').textContent='ぴったり '+perfects+'回　最大 '+maxCombo+'連続'
  $('rescues').textContent='金の実 '+(saves*capacity+fruitCount)+'個　復活 '+saves+'回'
- $('resume').textContent=end?'もういちど':stack.length?'つづける':'あそぶ！'
+ $('receipt').hidden=true
+ $('choose').hidden=!order
+ $('choose').textContent='注文を選び直す'
+ $('resume').textContent=end?'もういちど':stack.length||order?'つづける':'あそぶ！'
+ if(order&&end)orderReceipt()
+ dialog.returnValue=''
  dialog.showModal()
 }
-$('help').onclick=()=>panel(false)
-$('resume').onclick=()=>dialog.close()
-dialog.onclose=()=>{if(mode==='end')reset();document.activeElement.blur()}
+$('help').onclick=()=>{if(mode!=='serve')panel(false)}
+$('resume').onclick=()=>dialog.close(order&&delivered&&fulfilled()?'menu':'resume')
+dialog.onclose=()=>{
+ const end=mode==='end',action=dialog.returnValue
+ if(end||action==='menu')reset(action==='resume'?order:null)
+ document.activeElement.blur()
+ if(action==='menu')openMenu()
+}
 canvas.onpointerdown=e=>{if(e.button===0)drop()}
 $('drop').onclick=drop
 window.onkeydown=e=>{
- if(dialog.open||!['Space','Enter'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return
- if(e.target.closest('nav')&&e.target.matches(':focus-visible'))return
+ if(dialog.open||menu.open||!['Space','Enter'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.target.closest('nav,#cafe')&&e.target.matches(':focus-visible'))return
  e.preventDefault();if(!e.repeat)drop()
 }
 const gap=25
@@ -127,6 +142,7 @@ function land(){
  if(perfect){x-=dx;combo++;maxCombo=Math.max(combo,maxCombo);perfects++;wobble=Math.max(0,wobble-1-Math.min(combo-1,4)*.2)}
  else{combo=0;wobble+=(Math.abs(dx)/(n?17:32))**1.5*1.6*(1+n/20)}
  stack.push(x-sway(n,n+1))
+ updateTicket()
  if(wobble>=limit){
    if(fruitCount===capacity){fruitCount=0;saves++;saved=true;picked=false;wobble=limit*.5;refreshTray()}
    else{
@@ -188,16 +204,21 @@ function update(dt){
  else if(mode==='land'){
    let t=Math.min(1,timer/.48)
    scroll=height(n-1)+(height(n)-height(n-1))*t*t*(3-2*t)
-   if(timer>(picked?.72:.53))spawn(n)
+   if(timer>(picked?.72:.53)){
+     if(order&&n===order.goal)deliver()
+     else spawn(n)
+   }
+ }else if(mode==='serve'){
+   if(timer>1.95){mode='end';panel(true)}
  }else if(mode==='rescue'){
    if(timer>=rescueTime){spawn(n);refreshTray()}
- }else if(mode==='miss'&&timer>.77||mode==='crash'&&timer>1.35){mode='end';panel(true)}
+ }else if((mode==='miss'&&timer>.77)||(mode==='crash'&&timer>1.35)){mode='end';panel(true)}
  for(let q of particles){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=195*dt}
  particles=particles.filter(q=>q.life>0)
 }
 function draw(){
  const center=W/2, floor=.733*H+scroll*P, n=stack.length
- const dest=floor-n*gap*P, start=(n?.312:portrait?.48:.445)*H
+ const dest=floor-n*gap*P, start=(n||order ? (portrait&&H/dpr<655 ? .35 : .312) : portrait ? .48 : .445)*H
  const put=(s,x,y,k=P,a=1,b=1)=>ctx.drawImage(s,Math.round(x-s.width*k*a/2),Math.round(y-s.height*k*b/2),Math.round(s.width*k*a),Math.round(s.height*k*b))
  ctx.drawImage(background,0,0,W,H)
  function glitter(x,y,k,delay=0){put(shine,x,y,k*(.81+.19*Math.sin(clock*3+delay)))}
@@ -212,7 +233,8 @@ function draw(){
    for(let i=0;i<14;i++)glitter(W*((i*.381+.07)%1),H*((i*.618+.11)%.8),P*(.45+i%3*.2),i*1.7)
    ctx.globalAlpha=1
  }
- if(!n){
+ if(delivered){drawDelivery(put);return}
+ if(!n&&!order){
    const t=$('title').getBoundingClientRect(),y=(t.top+t.height*.5)*dpr,tw=t.width*dpr
    for(let i of [-1,1]){
     put(star,center+i*tw*.528,y-3*P,P*.87)
@@ -290,7 +312,7 @@ function draw(){
    }
    const s=mode==='move'?Math.sin(clock*4.4)*.023:0
    put(atLevel(n)[mode==='move'?(clock%3.65>3.49?2:0):3],X,Y-14*P,P,1+s,1-s)
-   put(topFruit,X+2*P,Y-(32-25*s)*P,P)
+   drawHat(put,X,Y,P,1-s)
    ctx.restore()
  }
  for(let q of particles){put(q.k?shine:star,center+q.x*P,dest+P*(q.y+gap),P*Math.min(.73,q.life*3))}
@@ -305,7 +327,7 @@ function draw(){
 }
 let last=0
 function frame(now){
- if(!dialog.open&&!document.hidden){update(Math.min(.05,(now-last)/1000));draw()}
+ if(!dialog.open&&!menu.open&&!document.hidden){update(Math.min(.05,(now-last)/1000));draw()}
  last=now;requestAnimationFrame(frame)
 }
 ready=true;requestAnimationFrame(frame)

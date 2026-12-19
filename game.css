@@ -23,6 +23,8 @@ button{display:flex;align-items:center;justify-content:center;font:inherit;curso
 nav button{width:clamp(42px,6.1dvh,65px);aspect-ratio:1}
 [aria-pressed=true] .off,[aria-pressed=false] .on{display:none}
 .controls{position:absolute;bottom:max(2.8%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:clamp(22px,3.85dvh,44px)}
+.controls{transition:opacity .2s,visibility 0s}
+.playing .controls{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 .main{font-size:1em;letter-spacing:.08em;-webkit-text-stroke:.065em;height:2.05em;width:8.2em;color:#fffdf4;text-shadow:0 .1em #bf394a;background:#ff596e;box-shadow:0 var(--s) var(--ink),0 var(--m) var(--ink),var(--s) 0 var(--ink),var(--m) 0 var(--ink),0 calc(var(--s)*2) var(--ink),0 calc(var(--s)*3) #77374744,inset 0 .14em #ffabb0,inset 0 -.21em #d83f58;gap:.3em}
 .main svg{width:.86em;filter:drop-shadow(0 .1em #bf394a)}
 .hint,.touch{font-size:max(.46em,14px);margin-top:1.12em;-webkit-text-stroke:.045em;text-shadow:0 1px white}

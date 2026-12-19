@@ -186,7 +186,7 @@ function sky(width,height){
    const mounds=[]
    for(let x=-10;x<w+22;){let a=Math.round(11+rand()*17);mounds.push([x,Math.round(h*(.71+i*.045)-Math.abs(x-w/2)/w*52+rand()*14),a]);x+=Math.round(a*1.15)}
    for(let [dy,col] of [[0,'#fffefa'],[6,'#e1f5ff'],[10,i?'#cee7fc':'#bce4ff']]){
-    for(let [x,y,a] of mounds){oval(x,y+dy,a+3,a,col);r(x-a,y+dy,a*2,50,col)}
+    for(let [x,y,a] of mounds){oval(x,y+dy,a+3,a,col);r(x-a,y+dy,a*2,h,col)}
    }
   }
  })

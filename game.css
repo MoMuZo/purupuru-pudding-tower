@@ -1,0 +1,57 @@
+@font-face{font-family:dot;src:url(dot.woff)}
+:root{--ink:#512b35;--s:clamp(2px,.42dvh,4px);--m:calc(-1 * var(--s));--pad:clamp(15px,3.7vmin,44px);--unit:min(1dvh,1.46vw)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+body{margin:0;overflow:hidden;font:16px dot,monospace;color:var(--ink);background:#9fdeff}
+main,#stage{width:100%;height:100dvh;position:relative;display:block;overflow:hidden}
+#stage{cursor:pointer;touch-action:none}
+canvas,svg{image-rendering:pixelated;display:block}
+svg{width:63%;shape-rendering:crispEdges}
+h1{position:absolute;top:4%;left:50%;transform:translateX(-50%);text-align:center;margin:0;font-size:calc(4.2 * var(--unit));font-weight:400;letter-spacing:.14em;color:#fff9ed;line-height:1.1;pointer-events:none;transition:opacity .2s}
+h1 span{display:block;paint-order:stroke fill;-webkit-text-stroke:.19em var(--ink);text-shadow:0 .105em var(--ink)}
+#title{width:calc(59 * var(--unit));margin-top:-.1em;filter:drop-shadow(0 .1em #528db488)}
+.playing h1{opacity:0}
+.box{background:#fff9e8;border:0;box-shadow:0 var(--s) var(--ink),0 var(--m) var(--ink),var(--s) 0 var(--ink),var(--m) 0 var(--ink),0 calc(var(--s)*2) var(--ink),0 calc(var(--s)*3) #77374733,inset 0 var(--s) white,inset 0 var(--m) #ffdaab}
+#scores,nav{position:absolute;top:max(var(--pad),env(safe-area-inset-top));display:flex;align-items:center}
+#scores{pointer-events:none;left:var(--pad);flex-direction:column;font-size:clamp(15px,2.1dvh,22px);padding:.33em .85em .5em;line-height:1.45;-webkit-text-stroke:.055em}
+#scores div{display:flex;align-items:center;justify-content:center;gap:.27em;width:100%}
+#scores div+div{padding-top:.35em;border-top:.16em dotted #d9ac85;font-size:.88em}
+#count{font-size:2em;line-height:1.3;margin-left:.08em}
+#best{margin-left:auto;padding-left:.4em}
+#mini{width:2.15em}#cup{width:1.25em}
+nav{right:var(--pad);gap:calc(var(--s)*5)}
+button{display:flex;align-items:center;justify-content:center;font:inherit;cursor:pointer;color:inherit;padding:0}
+nav button{width:clamp(42px,6.1dvh,65px);aspect-ratio:1}
+[aria-pressed=true] .off,[aria-pressed=false] .on{display:none}
+.controls{position:absolute;bottom:max(2.8%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:clamp(22px,3.85dvh,44px)}
+.main{font-size:1em;letter-spacing:.08em;-webkit-text-stroke:.065em;height:2.05em;width:8.2em;color:#fffdf4;text-shadow:0 .1em #bf394a;background:#ff596e;box-shadow:0 var(--s) var(--ink),0 var(--m) var(--ink),var(--s) 0 var(--ink),var(--m) 0 var(--ink),0 calc(var(--s)*2) var(--ink),0 calc(var(--s)*3) #77374744,inset 0 .14em #ffabb0,inset 0 -.21em #d83f58;gap:.3em}
+.main svg{width:.86em;filter:drop-shadow(0 .1em #bf394a)}
+.hint,.touch{font-size:max(.46em,14px);margin-top:1.12em;-webkit-text-stroke:.045em;text-shadow:0 1px white}
+.touch{display:none} kbd{font:bold .85em monospace;background:#fff8eb;border:2px solid;border-bottom-width:3px;padding:.13em .45em;letter-spacing:.06em}
+button:active{transform:translateY(var(--s))}button:focus-visible{outline:solid #336ebd 4px;outline-offset:8px}
+@media(hover:hover){button:hover{filter:brightness(1.07)}}
+dialog{padding:1.6em 1.2em 1.8em;color:inherit;max-width:91%;width:25em;text-align:center;overflow:visible;font-size:clamp(14px,2.1dvh,20px);-webkit-text-stroke:.03em}
+dialog::backdrop{background:#39254258}
+dialog h2{font-size:1.65em;margin:.24em 0 .55em}
+dialog button{font-size:1.4em!important;margin:auto}
+#mascot{margin:auto;width:5em}
+#guide{line-height:1.85}dialog p{margin:.7em 0 1.28em;color:#ba3847}
+#final{font-size:3em;line-height:1}
+@media(pointer:coarse){.hint{display:none}.touch{display:block}}
+@media(max-aspect-ratio:1/1){
+ :root{--s:3px;--pad:5vw}
+ h1{top:14%}
+ #scores{font-size:clamp(13px,1.95dvh,18px);padding:.18em .53em .4em}
+ nav{gap:16px}nav button{width:clamp(37px,5.5dvh,56px)}
+ .controls{font-size:clamp(22px,min(7.2vw,3.8dvh),35px)}
+}
+@media(max-height:530px){
+ :root{--pad:12px;--s:2px}
+ .controls{font-size:5.5dvh;bottom:3%}.hint,.touch{display:none}
+ #scores{font-size:13px} dialog{padding:.6em;overflow:auto;max-height:93dvh}#mascot{display:none}
+}
+@media (max-aspect-ratio:1/1){
+ :root{--unit:min(.75dvh,1.4vw)}
+ h1{top:12.8%}
+}
+@media (max-height:650px) and (max-aspect-ratio:1/1){h1{top:15%}:root{--unit:min(.68dvh,1.35vw)}}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:6/5){:root{--unit:.83dvh}}

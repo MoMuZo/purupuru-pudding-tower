@@ -5,7 +5,14 @@ const orders=[
  {name:'モモ',goal:9,request:'金の実',need:2,unit:'個',value:()=>saves*capacity+fruitCount,
   wish:'金の実を2個',thanks:'金の実がキラキラだね！'},
  {name:'マロ',goal:12,request:'連続ぴったり',need:3,unit:'回',value:()=>maxCombo,
-  wish:'ぴったりを3回連続',thanks:'すごい！ おみごとだね！'}
+  wish:'ぴったりを3回連続',thanks:'すごい！ おみごとだね！'},
+ // ここからは、しかけ付きの注文
+ {name:'ケロ',goal:10,rule:'rush',time:22,tag:'特急 22秒',gift:'目',intro:'22秒でしあげて！',request:'のこり',need:4,unit:'秒',value:()=>Math.ceil(remain),
+  wish:'4秒以上のこす',thanks:'はやい！ たすかったケロ！'},
+ {name:'ペン',goal:10,rule:'ice',tag:'つるつる',gift:'ぼうし',intro:'すべるよ！ 手前でおとそう',request:'ぴったり',need:3,unit:'回',value:()=>perfects,
+  wish:'ぴったりを3回',thanks:'ひんやり、きれいだね！'},
+ {name:'ヨル',goal:12,rule:'dark',tag:'まっくら',intro:'あかりをたよりに積もう',request:'連続ぴったり',need:2,unit:'回',value:()=>maxCombo,
+  wish:'ぴったりを2回連続',thanks:'夜のプリンは格別だにゃ。'}
 ]
 let order=null,hat=-1,medals=[],delivered=false
 const menu=document.getElementById('menu')
@@ -28,7 +35,7 @@ function renderMenu(){
  orders.forEach((o,i)=>{
    const b=document.createElement('button')
    b.className='order'
-   b.innerHTML='<canvas></canvas><span><b>'+o.name+'　'+o.goal+'段</b><small>'+o.wish+'</small></span><em>'+['挑戦','クリア','金メダル'][medals[i]]+'</em>'
+   b.innerHTML='<canvas></canvas><span><b>'+o.name+'　'+o.goal+'段'+(o.tag?'<u>'+o.tag+'</u>':'')+'</b><small>'+o.wish+'</small></span><em>'+['挑戦','クリア','金メダル'][medals[i]]+'</em>'
    copy(b.firstChild,customers[i][+!!medals[i]])
    b.dataset.rank=medals[i]
    b.onclick=()=>{
@@ -64,12 +71,13 @@ function openMenu(){
 function updateTicket(){
  $('ticket').hidden=!order
  if(!order)return
- const ok=fulfilled()
+ const ok=fulfilled()&&!order.time
  copy('guest',customers[indexOfOrder()][+ok])
  $('guestName').textContent=order.name
  $('goal').textContent=stack.length+' / '+order.goal+'段'
  $('progress').style.width=(100*stack.length/order.goal)+'%'
- $('extra').textContent=order.request+' '+Math.min(order.value(),order.need)+'/'+order.need
+ $('extra').textContent=order.time?'のこり '+Math.ceil(remain)+'秒':order.request+' '+Math.min(order.value(),order.need)+'/'+order.need
+ $('ticket').classList.toggle('hurry',!!order.time&&remain<=5)
  $('ticket').classList.toggle('achieved',ok)
 }
 function deliver(){
@@ -88,10 +96,10 @@ function orderReceipt(){
  $('result').hidden=true
  $('receipt').hidden=false
  copy('mascot',customers[i][+delivered])
- $('heading').textContent=gold?'金メダル！':delivered?'注文クリア！':crashed?'くずれちゃった！':'おしい！'
+ $('heading').textContent=gold?'金メダル！':delivered?'注文クリア！':timeUp?'じかんぎれ！':crashed?'くずれちゃった！':'おしい！'
  $('words').textContent=order.name+'「'+(gold?order.thanks:delivered?'ごちそうさま！':'もう一度お願い！')+'」'
  $('stamp').textContent=stack.length+' / '+order.goal+'段　'+order.request+' '+order.value()+order.unit
- $('prize').textContent=gold?(allGold()?'全員金メダル！ 王冠も選べるよ！':order.name+'の耳をつけたよ！'):delivered?'次は'+order.wish+'で金メダル！':crashed?'ぴったりで揺れを抑えよう。':'点線をプリンに合わせよう。'
+ $('prize').textContent=gold?(allGold()?'全員金メダル！ 王冠も選べるよ！':order.name+'の'+(order.gift||'耳')+'をつけたよ！'):delivered?'次は'+order.wish+'で金メダル！':timeUp?'最初のチャンスでおとそう。':order.rule==='ice'&&!crashed?'すべる分だけ手前でおとそう。':crashed?'ぴったりで揺れを抑えよう。':'点線をプリンに合わせよう。'
  $('resume').textContent=gold?'注文を選ぶ':'もういちど'
  $('choose').textContent=gold?'タイトルにもどる':'注文を選び直す'
 }

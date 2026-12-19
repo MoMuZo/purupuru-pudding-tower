@@ -67,13 +67,19 @@ function target(){
  const n=stack.length
  return n?stack[n-1]+sway(n-1,n):0
 }
+// しかけ付きの注文用。remain は特急の残り秒、slide はつるつるで滑る量
+let remain=0,ticking=false,timeUp=false,dirX=1,slide=0,slid=0,shade
+const slip=()=>order?.rule==='ice'?dirX*6:0
+// 滑ったあとに止まる位置。金の実の判定と点線の色はここで決める
+const aimX=()=>x+(mode==='move'?slip():mode==='fall'?slide:0)
 function onFruit(){
  const side=fruitSide()
- return !!side&&Math.abs(x-target()-side*fruitOffset)<=fruitRadius
+ return !!side&&Math.abs(aimX()-target()-side*fruitOffset)<=fruitRadius
 }
 function buzz(v){try{navigator.vibrate?.(v)}catch{}}
 function reset(nextOrder=null){
  order=nextOrder;delivered=false
+ remain=order?.time||0;ticking=false;timeUp=false;slide=0;slid=0
  document.body.classList.remove('serving')
  mode='move';phase=-.35;x=-14;timer=0;scroll=0;stack=[];particles=[];initialBest=best
  wobble=0;amp=0;combo=0;perfects=0;pace=1;swayTime=0;maxCombo=0
@@ -86,6 +92,7 @@ initCafe()
 reset()
 function drop(){
  if(mode!=='move'||dialog.open||menu.open)return
+ slide=slip();ticking=true
  mode='fall';timer=0;tune([620,420,300],.043)
 }
 function panel(end){
@@ -125,6 +132,7 @@ function height(n){return Math.max(0,(n-1)*gap-34)}
 // タワーのぷるぷる。上の段ほど大きく揺れ、一番下はお皿に固定
 function sway(i,n){return amp*Math.sin(swayTime*2.3)*Math.max(0,1-(n-1-i)/8)*Math.min(1,i/2)}
 function land(){
+ x+=slide;slid=slide;slide=0
  const n=stack.length,dx=x-target()
  if(Math.abs(dx)>(n?17:32)){
    missDir=Math.sign(dx)
@@ -184,11 +192,13 @@ function spawn(n){
  move(n,0)
 }
 function move(n,dt){
- phase+=dt*speed(n)*pace
+ const before=x
+ phase+=dt*speed(n)*pace*(order?.rule==='rush'?1.35:1)
  const center=stack.at(-1)||0
  const range=Math.min(W/P/2-24,n?57:52)
  const offset=Math.max(-range+33,Math.min(range-33,center*.55))
  x=offset+Math.sin(phase+bend*Math.sin(2*phase))*(range-Math.abs(offset))
+ if(dt&&x!==before)dirX=Math.sign(x-before)
 }
 function update(dt){
  clock+=dt;timer+=dt
@@ -197,6 +207,15 @@ function update(dt){
  if(mode!=='fall'){
    swayTime+=dt
    amp+=(Math.min(9,wobble*1.7+Math.min(n,30)*.03)-amp)*Math.min(1,dt*3)
+ }
+ // 特急の注文は、最初の1個を落とした時から時間が減る
+ if(order?.time&&ticking&&['move','fall','land','rescue'].includes(mode)){
+   const shown=Math.ceil(remain)
+   remain=Math.max(0,remain-dt)
+   if(Math.ceil(remain)!==shown){updateTicket();if(remain&&remain<=5)tune([880],.05,.06)}
+   if(!remain&&mode==='move'){
+     timeUp=true;mode='end';tune([300,235,196,145],.095,.22);buzz(90);panel(true);return
+   }
  }
  if(mode==='move'){
    move(n,dt)
@@ -263,7 +282,7 @@ function draw(){
    const age=timer-(n-i-1)*.042
    let s=mode==='land'&&age>0?Math.sin(age*32)*Math.exp(-age*7)*.23:0
    const scared=amp>4.5&&i>n-4&&mode!=='land'
-   put(atLevel(i)[mode==='land'&&age<.42?1:scared?3:0],center+(stack[i]+sway(i,n))*P,floor-(i*gap+14*(1-s))*P,P,1+s,1-s)
+   put(atLevel(i)[mode==='land'&&age<.42?1:scared?3:0],center+(stack[i]+sway(i,n)-(i===n-1&&mode==='land'?slid*Math.max(0,1-timer/.25)**2:0))*P,floor-(i*gap+14*(1-s))*P,P,1+s,1-s)
  }
  let X=center+x*P,Y=start+Math.sin(clock*3.7)*P
  const aimed=onFruit()
@@ -288,6 +307,7 @@ function draw(){
     }
    }
  }else if(mode==='fall')Y=start+(dest-start)*(timer/.36)**2
+ const lightX=X,lightY=Y
  if(mode==='rescue'){
    const t=timer/rescueTime,lift=Math.max(0,(t-.22)/.78)
    const side=missDir*Math.min(10,W/(2*P)-Math.abs(x)-18)
@@ -306,7 +326,7 @@ function draw(){
  }
  if(!crashed&&['move','fall','miss','end'].includes(mode)){
    ctx.save()
-   if(mode==='miss'||mode==='end'){
+   if(mode==='miss'||(mode==='end'&&!timeUp)){
     X+=missDir*timer*P*55;Y=dest+P*timer*(485*timer-75)
     ctx.translate(X,Y);ctx.rotate(missDir*timer*5);X=0;Y=0
    }
@@ -316,6 +336,31 @@ function draw(){
    ctx.restore()
  }
  for(let q of particles){put(q.k?shine:star,center+q.x*P,dest+P*(q.y+gap),P*Math.min(.73,q.life*3))}
+ if(order?.rule==='dark'){
+   // 粗いマスで暗がりを描き、プリンの周りだけ明るくする。タワーの上はほんのり見える
+   const cell=2*P,w=Math.ceil(W/cell),h=Math.ceil(H/cell)
+   shade??=document.createElement('canvas')
+   if(shade.width!==w||shade.height!==h){shade.width=w;shade.height=h}
+   const c=shade.getContext('2d')
+   c.globalCompositeOperation='source-over';c.clearRect(0,0,w,h);c.fillStyle='#120d2aea';c.fillRect(0,0,w,h)
+   c.globalCompositeOperation='destination-out'
+   const glow=(gx,gy,r,a)=>{
+     const g=c.createRadialGradient(gx/cell,gy/cell,0,gx/cell,gy/cell,r/2)
+     g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.55,`rgba(0,0,0,${a*.8})`);g.addColorStop(1,'rgba(0,0,0,0)')
+     c.fillStyle=g;c.fillRect(0,0,w,h)
+   }
+   const lit=mode==='move'||mode==='fall'||(mode==='end'&&timeUp)
+   if(lit)glow(lightX,lightY-14*P,34+Math.sin(clock*9)*.8,1)
+   glow(center+(n?stack[n-1]+sway(n-1,n):0)*P,dest+10*P,lit?24:40,lit?.3:.95)
+   ctx.drawImage(shade,0,0,w*cell,h*cell)
+ }
+ if(order&&!n&&mode==='move'&&order.intro){
+   ctx.font='bold '+Math.round(P*7)+'px dot,monospace';ctx.textAlign='center';ctx.lineWidth=P*1.5;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.fillStyle='#fff675'
+   const size=Math.min(1,(W-8*P)/ctx.measureText(order.intro).width)
+   ctx.font='bold '+Math.round(P*7*size)+'px dot,monospace'
+   const y=start+(26+Math.sin(clock*3))*P
+   ctx.strokeText(order.intro,center,y);ctx.fillText(order.intro,center,y)
+ }
  if(mode==='land'&&(perfect||picked||saved)){
    ctx.font='bold '+Math.round(P*7)+'px dot,monospace';ctx.textAlign='center';ctx.lineWidth=P*1.5;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.fillStyle='#fff675'
    const msg=saved?'セーフ！':picked?(fruitCount===capacity?'おたすけ ON！':'金の実 +1'):(combo>1?'ぴったり x'+combo+'！':'ぴったり！')

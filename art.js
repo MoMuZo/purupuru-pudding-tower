@@ -75,7 +75,9 @@ function flavor(colors){
 }
 const berry=flavor([0xd8615f,0xfe8990,0xffb9bc,0xffc5bf,0xff9999,0xffede5])
 const matcha=flavor([0x669853,0x90bf59,0xc3e875,0xd0ec88,0xadde6a,0xf3ffd0])
-const atLevel=i=>(i+1)%10===0?matcha:(i+1)%5===0?berry:puds
+const frost=flavor([0x5f9fd6,0x94cdf0,0xd2efff,0xe2f6ff,0xb7e2fa,0xffffff])
+// つるつるの注文では、ひんやりした色のプリンになる
+const atLevel=i=>order?.rule==='ice'?frost:(i+1)%10===0?matcha:(i+1)%5===0?berry:puds
 const plate=rim(sprite(91,23,({oval,r})=>{
  oval(45,13,35,7,'#6495c7');oval(45,12,34,7,'#97d7ea')
  oval(45,11,43,8,'#6bb3de');oval(45,9,43,8,'#c6f7ff');oval(45,8,42,7,'#fffef4')
@@ -235,18 +237,27 @@ const wing=rim(sprite(19,15,({band,r})=>{
 }),ink)
 
 // 喫茶店のお客さん。耳だけの絵はクリア特典にも使う。
-const coats=['#ffa755','#fff7eb','#c88055']
-const shadows=['#dd6d30','#edb7ac','#935039']
+// 0ネコ 1ウサギ 2クマ 3カエル 4ペンギン 5クロネコ
+const coats=['#ffa755','#fff7eb','#c88055','#86d45c','#4d6296','#54435f']
+const shadows=['#dd6d30','#edb7ac','#935039','#4f9f45','#35467a','#372a41']
 function earPair(kind){
  return rim(sprite(36,17,({oval,r,line})=>{
    const color=coats[kind]
    for(const flip of [false,true]){
      const box=(x,y,w,h,c)=>r(flip?36-x-w:x,y,w,h,c)
      const round=(x,y,a,b,c)=>oval(flip?35-x:x,y,a,b,c)
-     if(kind===0){
+     if(kind===3){
+       // カエルは頭の上に目がある
+       round(9,9,6,6,color);round(9,8,4,4,milk);box(8,5,3,4,ink);box(8,5,1,1,milk)
+     }else if(kind===4){
+       // ペンギンのニット帽
+       box(15,0,3,4,milk);box(13,1,5,2,milk)
+       box(9,4,9,3,'#ff5d6c');box(7,6,11,5,'#ff5d6c');box(7,8,11,1,'#ffc9c4')
+       box(5,11,13,5,'#fff1dd');box(7,11,2,5,'#f3c9b8');box(12,11,2,5,'#f3c9b8');box(16,11,2,5,'#f3c9b8')
+     }else if(kind===0||kind===5){
        for(let i=0;i<10;i++)box(5,3+i,2+i,1,color)
        for(let i=0;i<6;i++)box(7,7+i,1+i,1,'#ff817b')
-       box(5,4,1,6,'#ffe09e')
+       box(5,4,1,6,kind?'#84708f':'#ffe09e')
      }else if(kind===1){
        round(10,8,4,7,color)
        round(10,9,2,5,'#ff9fa3')
@@ -273,15 +284,30 @@ function customer(kind,happy){
        for(let x of [4,31]){r(x,19,4,2,'#d77635');r(x,23,4,2,'#d77635')}
      }
      if(kind===2)oval(19,25,7,5,'#ffe5ae')
+     if(kind===3)oval(19,28,10,4,'#d6f5a0')
+     if(kind===4)oval(19,24,11,8,milk)
+     // クロネコは顔が暗いので、線を明るい色で描く
+     const pen=kind===5?'#fff3d6':ink
      for(const x of [12,26]){
-       if(happy){r(x-2,21,5,1,ink);r(x-1,20,3,1,ink)}
-       else {r(x-1,19,3,4,ink);r(x-1,19,1,1,milk)}
-       r(x+(x<19?-4:0),24,5,2,'#ff9083')
+       const e=kind===4?(x<19?x+2:x-2):x
+       if(kind===3){}
+       else if(happy){r(e-2,21,5,1,pen);r(e-1,20,3,1,pen)}
+       else if(kind===5){r(e-2,19,5,4,'#ffe14f');r(e,19,1,4,ink)}
+       else {r(e-1,19,3,4,ink);r(e-1,19,1,1,milk)}
+       r(x+(x<19?-4:0),24,5,2,kind===5?'#c0607a':'#ff9083')
      }
-     r(18,23,3,2,kind===1?'#e76877':ink)
-     r(19,25,1,2,ink);r(16,26,3,1,ink);r(20,26,3,1,ink)
-     r(15,25,1,1,ink);r(23,25,1,1,ink)
-     if(happy){r(17,27,5,2,ink);r(18,28,3,1,'#ff8593')}
+     if(kind===3){
+       r(13,24,13,1,ink);r(12,23,1,1,ink);r(26,23,1,1,ink)
+       if(happy){r(15,25,9,2,ink);r(16,26,7,1,'#ff8593')}
+     }else if(kind===4){
+       r(17,22,5,2,'#ffa62b');r(18,24,3,1,'#e9781f')
+       if(happy)r(18,25,3,2,'#ff8593')
+     }else{
+     r(18,23,3,2,kind===1||kind===5?'#e76877':ink)
+     r(19,25,1,2,pen);r(16,26,3,1,pen);r(20,26,3,1,pen)
+     r(15,25,1,1,pen);r(23,25,1,1,pen)
+     if(happy){r(17,27,5,2,kind===5?'#2a1c30':ink);r(18,28,3,1,'#ff8593')}
+     }
    }),ink),0,0)
    for(let x of [7,24])put(rim(sprite(11,9,({oval,r})=>{
       oval(5,4,4,3,color);r(3,5,1,2,shadows[kind]);r(6,5,1,2,shadows[kind])

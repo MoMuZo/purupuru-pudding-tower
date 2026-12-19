@@ -103,6 +103,11 @@ dialog button{font-size:1.4em!important;margin:auto}
 .order{font-size:1em!important;background:#ffecd1;display:grid;width:100%;grid-template-columns:3.7em 1fr auto;padding:.4em .65em;gap:.55em;text-align:left;border:.16em solid var(--ink);box-shadow:0 .17em var(--ink);line-height:1.46}
 .order:nth-child(2){background:#ffdcdf}
 .order:nth-child(3){background:#e1f2cc}
+.order:nth-child(4){background:#d9f3c4}
+.order:nth-child(5){background:#d5ecff}
+.order:nth-child(6){background:#e2d9f2}
+.order u{font-size:.72em;text-decoration:none;margin-left:.5em;padding:.05em .4em;background:var(--ink);color:#fff9e8;vertical-align:.12em;-webkit-text-stroke:0;white-space:nowrap}
+.hurry #extra{background:#ff5d6c;color:#fff;border-color:var(--ink)}
 .order canvas{width:100%}
 .order b{font-size:1.18em;display:block}
 .order small{font-size:.94em}
@@ -110,7 +115,7 @@ dialog button{font-size:1.4em!important;margin:auto}
 .order[data-rank='2'] em{background:#ffe156;color:#763921}
 #menu .tip{font-size:.9em;line-height:1.6;margin:.95em -.5em .5em}
 #wardrobe h3{font-size:1em;margin:.5em auto .38em}
-#options{display:flex;justify-content:center;gap:.4em}
+#options{display:flex;flex-wrap:wrap;justify-content:center;gap:.4em}
 #options button{font-size:.9em!important;display:flex;flex-direction:column;background:#fff7eb;width:5em;gap:.16em;border:2px solid #cdb29a;padding:.28em 0;margin:0}
 #options [aria-pressed=true]{border-color:var(--ink);background:#ffdf71}
 #options canvas{height:1.38em}

@@ -37,11 +37,12 @@ async function run(){
      }
    })
    await page.goto('http://127.0.0.1:'+server.address().port+'/index.html')
-   for(let i=0;i<3;i++){
+   for(let i=0;i<6;i++){
      await page.evaluate(i=>{
        openMenu()
        document.querySelectorAll('.order')[i].click()
-       for(let j=0;j<order.goal;j++)place(i===1?fruitSide()*12:0)
+       // つるつるの注文は、滑る分だけ手前に落とす
+       for(let j=0;j<order.goal;j++)place(i===1?fruitSide()*12:-slip())
      },i)
      assert.equal(await check(()=>mode),'serve')
      await check(()=>{update(2);draw()})
@@ -51,7 +52,15 @@ async function run(){
    }
    await check(()=>{openMenu();$('options').lastChild.click();menu.close()})
    await page.reload()
-   assert.deepEqual(await check(()=>[hat,...medals]),[3,2,2,2])
+   assert.deepEqual(await check(()=>[hat,...medals]),[6,2,2,2,2,2,2])
+   // 特急の注文は、時間切れで失敗する。
+   await check(()=>{reset(orders[3]);place(0);update(.05);for(let j=0;j<30;j++)update(1)})
+   assert.deepEqual(await check(()=>[mode,timeUp,delivered,stack.length]),['end',true,false,1])
+   await check(()=>$('resume').click())
+   await page.waitForFunction(()=>mode==='move'&&remain===22,null,{polling:20})
+   // つるつるの注文は、真上で落とすと進行方向に6だけ滑る。
+   await check(()=>{reset(orders[4]);place(0);window.before=target();dirX=1;place(0)})
+   assert.deepEqual(await check(()=>[stack.length,Math.round(stack[1]-before),perfect]),[2,6,false])
    await check(()=>{reset(orders[0]);[0,16,-16,5,-17].forEach(place)})
    assert.deepEqual(await check(()=>[stack.length,mode,delivered]),[5,'crash',false])
    await check(()=>{reset(orders[0]);[5,-5,5,-5,5].forEach(place)})

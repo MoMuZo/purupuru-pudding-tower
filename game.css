@@ -57,3 +57,29 @@ dialog button{font-size:1.4em!important;margin:auto}
 }
 @media (max-height:650px) and (max-aspect-ratio:1/1){h1{top:15%}:root{--unit:min(.68dvh,1.35vw)}}
 @media (min-aspect-ratio:1/1) and (max-aspect-ratio:6/5){:root{--unit:.83dvh}}
+
+/* 3つ分の枠と、救済が使えるかを表示 */
+#tray{display:none;position:absolute;left:50%;top:max(2.8dvh,env(safe-area-inset-top));transform:translateX(-50%);pointer-events:none;white-space:nowrap;text-align:center}
+.playing #tray{display:block}
+.fruits{display:flex;justify-content:center;gap:clamp(2px,.6vmin,8px);margin-bottom:.35em}
+.fruits canvas{width:clamp(22px,min(7vw,4.8dvh),52px);filter:grayscale(1) brightness(.78);opacity:.54}
+.fruits .filled{filter:drop-shadow(0 2px #8d4c4755);opacity:1}
+#reward{display:block;color:var(--ink);font-size:clamp(13px,min(3.4vw,2.05dvh),20px);line-height:1.4;letter-spacing:.04em;-webkit-text-stroke:.04em; text-shadow:1px 1px white,-1px -1px white,1px -1px white,-1px 1px white}
+#tray.ready #reward{color:#a63529;background:#fff3a0;padding:0 .4em;box-shadow:0 0 0 2px var(--ink)}
+#sample{display:inline-block;width:1.65em;vertical-align:middle;margin-right:.35em}
+#guide p{margin:.65em 0 .2em;font-size:1.1em}
+#guide{margin-bottom:1.25em;line-height:1.65}
+#modal{max-height:90dvh;overflow:auto}
+#record{margin-top:.5em}
+#detail{line-height:1.6}
+@media(max-width:420px){
+ #scores{font-size:clamp(12px,3.5vw,14px)}
+ nav{gap:12px}nav button{width:clamp(33px,10.5vw,44px)}
+ #tray{top:max(var(--pad),env(safe-area-inset-top))}
+ #reward{font-size:clamp(12px,3.25vw,14px)}
+ #modal{padding-inline:.65em;font-size:clamp(14px,3.9vw,16px)}
+}
+@media(max-height:480px){
+ #tray{top:8px}.fruits{margin-bottom:2px}
+ #guide{font-size:14px;line-height:1.42}
+}

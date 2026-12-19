@@ -1,7 +1,9 @@
 const $=id=>document.getElementById(id)
-function copy(id,img){let el=$(id);el.width=img.width;el.height=img.height;el.getContext('2d').drawImage(img,0,0)}
+function copy(id,img){let el=typeof id==='string'?$(id):id;el.width=img.width;el.height=img.height;el.getContext('2d').drawImage(img,0,0)}
 copy('mini',puds[0]);copy('title',logo);copy('cup',trophy)
 {const icon=document.createElement('link');icon.rel='icon';icon.href=puds[0].toDataURL();document.head.append(icon)}
+const slots=[...document.querySelectorAll('.fruits canvas')]
+for(const el of [...slots,$('sample')])copy(el,goldFruit)
 const canvas=$('stage'), ctx=canvas.getContext('2d'),dialog=$('modal')
 let W,H,P,background,cloth,decor,portrait,dpr,ready=false
 function resize(){
@@ -35,11 +37,35 @@ function tune(notes,d=.07,len=.12){
 }
 $('audio').onclick=()=>{sound=!sound;save('sound',+sound);$('audio').setAttribute('aria-pressed',sound);tune([660,880])}
 let mode,clock=0,timer,phase,x,stack,particles,scroll,perfect,initialBest,missDir
-let wobble,amp,combo,perfects,pace
+let wobble,amp,combo,perfects,pace,swayTime,maxCombo
+let fruitCount,saves,picked
+const capacity=slots.length,fruitOffset=12,fruitRadius=5,rescueTime=1.12
+function refreshTray(){
+ slots.forEach((el,i)=>el.classList.toggle('filled',i<fruitCount))
+ $('tray').classList.toggle('ready',fruitCount===capacity||mode==='rescue')
+ $('reward').textContent=mode==='rescue'?'セーフ！':fruitCount===capacity?'おたすけ ON':fruitCount?'あと'+(capacity-fruitCount)+'個！':'3個で復活！'
+ $('tray').setAttribute('aria-label','金の実 '+fruitCount+'個。'+$('reward').textContent)
+}
+// 端に寄ったら、必ずタワーの内側に出す。
+function fruitSide(){
+ const n=stack.length
+ if(!n||fruitCount===capacity)return 0
+ const pos=stack[n-1]
+ return Math.abs(pos)>16?-Math.sign(pos):(n%2?1:-1)
+}
+function target(){
+ const n=stack.length
+ return n?stack[n-1]+sway(n-1,n):0
+}
+function onFruit(){
+ const side=fruitSide()
+ return !!side&&Math.abs(x-target()-side*fruitOffset)<=fruitRadius
+}
 function buzz(v){try{navigator.vibrate?.(v)}catch{}}
 function reset(){
  mode='move';phase=-.35;x=-14;timer=0;scroll=0;stack=[];particles=[];initialBest=best
- wobble=0;amp=0;combo=0;perfects=0;pace=1
+ wobble=0;amp=0;combo=0;perfects=0;pace=1;swayTime=0;maxCombo=0
+ fruitCount=0;saves=0;picked=false;refreshTray()
  $('count').textContent=0;document.body.classList.remove('playing')
 }
 reset()
@@ -52,7 +78,10 @@ function panel(end){
  $('heading').textContent=end?(stack.length>initialBest?'ベストこうしん！':'ゲームオーバー'):'あそびかた'
  $('guide').hidden=end;$('result').hidden=!end
  $('final').textContent=stack.length
- $('record').textContent=stack.length?'ベスト　'+best+' 段'+(perfects?'　ぴったり x'+perfects:''):'お皿の真ん中をねらってね！'
+ $('record').textContent=stack.length?'ベスト　'+best+' 段':'お皿の真ん中をねらってね！'
+ $('detail').hidden=!stack.length
+ $('accuracy').textContent='ぴったり '+perfects+'回　最大 '+maxCombo+'連続'
+ $('rescues').textContent='金の実 '+(saves*capacity+fruitCount)+'個　復活 '+saves+'回'
  $('resume').textContent=end?'もういちど':stack.length?'つづける':'あそぶ！'
  dialog.showModal()
 }
@@ -63,20 +92,27 @@ canvas.onpointerdown=e=>{if(e.button===0)drop()}
 $('drop').onclick=drop
 window.onkeydown=e=>{
  if(dialog.open||!['Space','Enter'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return
- if(e.target.closest('nav')&&e.target.matches(':focus-visible')&&e.code==='Enter')return
+ if(e.target.closest('nav')&&e.target.matches(':focus-visible'))return
  e.preventDefault();if(!e.repeat)drop()
 }
 const gap=25
 function height(n){return Math.max(0,(n-1)*gap-34)}
 // タワーのぷるぷる。上の段ほど大きく揺れ、一番下はお皿に固定
-function sway(i,n){return amp*Math.sin(clock*2.3)*Math.max(0,1-(n-1-i)/8)*Math.min(1,i/2)}
+function sway(i,n){return amp*Math.sin(swayTime*2.3)*Math.max(0,1-(n-1-i)/8)*Math.min(1,i/2)}
 function land(){
- const n=stack.length,dx=x-(n?stack[n-1]+sway(n-1,n):0)
+ const n=stack.length,dx=x-target()
  if(Math.abs(dx)>(n?17:32)){
-   mode='miss';missDir=Math.sign(dx);tune([300,235,196,145],.095,.22);buzz(90);return
+   missDir=Math.sign(dx)
+   if(fruitCount===capacity){
+     fruitCount=0;saves++;combo=0;wobble=0
+     mode='rescue';refreshTray();tune([330,440,659,880,1319],.088,.26);buzz([12,45,22]);return
+   }
+   mode='miss';tune([300,235,196,145],.095,.22);buzz(90);return
  }
+ picked=onFruit()
+ if(picked){fruitCount++;refreshTray()}
  perfect=Math.abs(dx)<=4
- if(perfect){x-=dx;combo++;perfects++;wobble=Math.max(0,wobble-1.2)}
+ if(perfect){x-=dx;combo++;maxCombo=Math.max(combo,maxCombo);perfects++;wobble=Math.max(0,wobble-1.2)}
  else{combo=0;wobble=Math.min(4,wobble+Math.abs(dx)/17*1.1)}
  stack.push(x-sway(n,n+1))
  buzz(perfect?[12,40,12]:10)
@@ -84,28 +120,40 @@ function land(){
  if(n+1>best){best=n+1;save('best',best);$('best').textContent=best}
  document.body.classList.add('playing')
  mode='land'
- tune(perfect?[660,830,990,1320].map(f=>f*2**(Math.min(combo-1,7)/12)):[392,523+(n%6)*27],.063,.21)
+ if(picked)tune(fruitCount===capacity?[784,988,1175,1568]:[740,988,1175],.075,.19)
+ else tune(perfect?[660,830,990,1320].map(f=>f*2**(Math.min(combo-1,7)/12)):[392,523+(n%6)*27],.063,.21)
  for(let i=0;i<(perfect?16:7);i++)particles.push({x:x+(Math.random()-.5)*32,vx:(Math.random()-.5)*105,y:-12,vy:-Math.random()*95-18,k:i%3,life:.48+Math.random()*.34})
+}
+function spawn(n){
+ const side=n<5?(n%2?1:-1):Math.random()<.5?1:-1
+ pace=n<5?1:.88+Math.random()*.3
+ mode='move';phase=side*Math.PI/2;timer=0
+ move(n,0)
+}
+function move(n,dt){
+ phase+=dt*(1.15+Math.min(n*.122,2.35))*pace
+ const center=stack.at(-1)||0
+ const range=Math.min(W/P/2-24,n?57:52)
+ const offset=Math.max(-range+33,Math.min(range-33,center*.55))
+ x=offset+Math.sin(phase)*(range-Math.abs(offset))
 }
 function update(dt){
  clock+=dt;timer+=dt
  let n=stack.length
- amp+=(Math.min(8,wobble*2.2+Math.min(n,30)*.05)-amp)*Math.min(1,dt*3)
+ // 落下中は狙いを固定。タップ時の点線と実際の着地点が一致する。
+ if(mode!=='fall'){
+   swayTime+=dt
+   amp+=(Math.min(8,wobble*2.2+Math.min(n,30)*.05)-amp)*Math.min(1,dt*3)
+ }
  if(mode==='move'){
-   phase+=dt*(1.15+Math.min(n*.122,2.35))*pace
-   const center=stack.at(-1)||0
-   const range=Math.min(W/P/2-24,n?57:52)
-   x=Math.max(-range+33,Math.min(range-33,center*.55))+Math.sin(phase)*(range-Math.min(Math.abs(center*.55),range-33))
+   move(n,dt)
  }else if(mode==='fall'&&timer>=.36){timer=0;land()}
  else if(mode==='land'){
    let t=Math.min(1,timer/.48)
    scroll=height(n-1)+(height(n)-height(n-1))*t*t*(3-2*t)
-   if(timer>.53){
-     // 6段目からは出てくる向きと速さをばらつかせて、リズムの丸暗記を防ぐ
-     const side=n<6?(n%2?1:-1):Math.random()<.5?1:-1
-     pace=n<6?1:.88+Math.random()*.3
-     mode='move';phase=side*Math.PI/2;timer=0;update(0)
-   }
+   if(timer>(picked?.72:.53))spawn(n)
+ }else if(mode==='rescue'){
+   if(timer>=rescueTime){spawn(n);refreshTray()}
  }else if(mode==='miss'&&timer>.77){mode='end';panel(true)}
  for(let q of particles){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=195*dt}
  particles=particles.filter(q=>q.life>0)
@@ -153,19 +201,44 @@ function draw(){
    put(atLevel(i)[mode==='land'&&age<.42?1:scared?3:0],center+(stack[i]+sway(i,n))*P,floor-(i*gap+14*(1-s))*P,P,1+s,1-s)
  }
  let X=center+x*P,Y=start+Math.sin(clock*3.7)*P
+ const aimed=onFruit()
+ if((mode==='move'||mode==='fall')&&fruitSide()){
+   const fx=center+P*(target()+fruitSide()*fruitOffset)
+   const fy=dest-(9+Math.sin(clock*4))*P
+   put(goldFruit,fx,fy,P*(aimed?.93:.8))
+   glitter(fx+7*P,fy-4*P,P*.47)
+   if(aimed)glitter(fx-7*P,fy+2*P,P*.6)
+ }
  if(mode==='move'){
    let g=Y+5*P
-   ctx.fillStyle='#ffffffdf'
-   for(let y=g;y<dest-4*P;y+=6*P)ctx.fillRect(Math.round(X-P*.5),Math.round(y),Math.ceil(P),Math.round(3*P))
-   ctx.fillStyle='#73304a29'
+   ctx.fillStyle=aimed?'#ffdb36':'#ffffffdf'
+   for(let y=g;y<dest-(aimed?18:4)*P;y+=6*P)ctx.fillRect(Math.round(X-P*.5),Math.round(y),Math.ceil(P),Math.round(3*P))
+   ctx.fillStyle=aimed?'#ffaf2388':'#73304a29'
    ctx.beginPath();ctx.ellipse(X,dest-P,14*P,2.3*P,0,0,Math.PI*2);ctx.fill()
    for(let i of [-1,1]){
     for(let j=0;j<2;j++){
      ctx.fillStyle=j?'#ffffffc4':'#fff'
+     if(X+i*30*P<0||X+i*30*P>W)continue
      for(let k=-3;k<4;k++)ctx.fillRect(Math.round(X+(25+j*4-Math.abs(k))*P*i-P),Math.round(Y+(k-16)*P),Math.ceil(2*P),Math.ceil(P))
     }
    }
  }else if(mode==='fall')Y=start+(dest-start)*(timer/.36)**2
+ if(mode==='rescue'){
+   const t=timer/rescueTime,lift=Math.max(0,(t-.22)/.78)
+   const side=missDir*Math.min(10,W/(2*P)-Math.abs(x)-18)
+   const drift=Math.min(1,t/.22)
+   const rx=center+P*(x+side*drift)*(1-lift)
+   const ry=dest+(18*drift*drift*(1-lift)+(start-dest)/P*lift-8*Math.sin(Math.PI*lift))*P
+   ctx.save()
+   ctx.globalAlpha=Math.min(1,(1-t)*6)
+   for(const dir of [-1,1]){
+     ctx.save();ctx.translate(rx+dir*18*P,ry-12*P);ctx.scale(-dir,1)
+     ctx.rotate(.43*Math.sin(timer*25));put(wing,-8*P,-4*P);ctx.restore()
+   }
+   put(atLevel(n)[t<.25?3:1],rx,ry-14*P)
+   put(goldFruit,rx,ry-34*P,P*.95)
+   ctx.restore()
+ }
  if(['move','fall','miss','end'].includes(mode)){
    ctx.save()
    if(mode==='miss'||mode==='end'){
@@ -178,10 +251,13 @@ function draw(){
    ctx.restore()
  }
  for(let q of particles){put(q.k?shine:star,center+q.x*P,dest+P*(q.y+gap),P*Math.min(.73,q.life*3))}
- if(mode==='land'&&perfect){
+ if(mode==='land'&&(perfect||picked)){
    ctx.font='bold '+Math.round(P*7)+'px dot,monospace';ctx.textAlign='center';ctx.lineWidth=P*1.5;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.fillStyle='#fff675'
-   const msg=combo>1?'ぴったり x'+combo+'！':'ぴったり！'
-   let y=dest-(15+timer*13)*P;ctx.strokeText(msg,X,y);ctx.fillText(msg,X,y)
+   const msg=picked?(fruitCount===capacity?'おたすけ ON！':'金の実 +1'):(combo>1?'ぴったり x'+combo+'！':'ぴったり！')
+   const margin=ctx.measureText(msg).width/2+3*P
+   const labelX=Math.max(margin,Math.min(W-margin,X))
+   const y=dest-(15+timer*13)*P
+   ctx.strokeText(msg,labelX,y);ctx.fillText(msg,labelX,y)
  }
 }
 let last=0

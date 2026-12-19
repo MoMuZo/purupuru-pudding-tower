@@ -8,7 +8,7 @@ const {chromium}=require('playwright')
 const types={html:'text/html',woff:'font/woff',css:'text/css',js:'application/javascript'}
 const server=http.createServer((req,res)=>{
  const file=req.url.slice(1)
- if(!['art.js','duel.js','training.js','game.js','music.js','live.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
+ if(!['art.js','duel.js','training.js','game.js','music.js','stamps.js','live.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
    res.writeHead(404).end()
    return
  }
@@ -209,6 +209,25 @@ async function run(){
      startRace(opponents[1])
      return [duel.help,...duel.lanes.map(hasCream)]
    }),[-1,false,false])
+   // スタンプは各モードの保存済みの記録から数え、集めた数で味が選べるようになる。
+   await check(()=>{
+     for(const key of Object.keys(localStorage))if(key.startsWith('purutower-'))localStorage.removeItem(key)
+     const put=(k,v)=>localStorage.setItem('purutower-'+k,v)
+     put('best',20);put('medal-0',1);put('wins-0',1);put('gig-104',1199);put('skin','gold')
+   })
+   await page.reload()
+   assert.deepEqual(await check(()=>[stampCount(),taste,$('stamps').classList.contains('fresh')]),[4,'plain',true])
+   // カードを開いている間は、スペースキーでプリンを落とさない。
+   await check(()=>$('stamps').click())
+   await page.keyboard.press('Space')
+   assert.equal(await check(()=>mode),'move')
+   // まだ選べない味は押しても変わらない。
+   await check(()=>{$('tastes').children[1].click();$('tastes').children[2].click()})
+   assert.deepEqual(await check(()=>[card.open,taste,pudSkin===skins.choco,$('stamps').classList.contains('fresh'),$('stampGrid').querySelectorAll('.got').length]),[true,'choco',true,false,4])
+   await check(()=>{card.close();localStorage.setItem('purutower-gig-104',1200);reset()})
+   assert.deepEqual(await check(()=>[stampCount(),$('stampCount').textContent,$('stamps').classList.contains('fresh')]),[5,'5',true])
+   await page.reload()
+   assert.deepEqual(await check(()=>[taste,pudSkin===skins.choco]),['choco',true])
    // 音のボタンは、音楽と効果音 → 効果音のみ → 音なし の順に切り替わり、設定は保存される。
    const audio=()=>check(()=>[sound,music,$('audio').dataset.music,$('audio').getAttribute('aria-label')])
    assert.deepEqual(await audio(),[true,true,'1','音楽と効果音'])

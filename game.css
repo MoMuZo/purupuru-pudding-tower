@@ -441,3 +441,33 @@ dialog button{font-size:1.4em!important;margin:auto}
 @media(min-width:850px) and (min-height:531px){
  .foot .hint{display:block}
 }
+
+/* スタンプカード。ボタンはタイトルにいる間だけ出す */
+#stamps{position:relative}
+#stampIcon{width:62%}
+#stampCount{position:absolute;right:-.45em;bottom:-.4em;min-width:1.5em;padding:0 .2em;font-size:clamp(11px,1.7dvh,15px);line-height:1.5;background:var(--ink);color:#fff9e8;-webkit-text-stroke:0;text-align:center}
+#stamps.fresh #stampCount{background:#ff596e;animation:alarm .5s steps(2) infinite}
+body[class]:not([class='']) #stamps{display:none}
+#card{padding:1.05em 1.1em 1.15em;max-height:92dvh;overflow:auto;width:24em}
+#card h2{margin:.15em 0 .12em}
+#card h3{font-size:1em;margin:.9em auto .4em}
+#stampGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em}
+#stampGrid div{background:#fff3dc;border:2px dashed #cdb29a;padding:.4em .1em .3em;font-size:.82em;line-height:1.35}
+#stampGrid canvas{width:2.3em;margin:0 auto .2em;filter:grayscale(1) brightness(1.15);opacity:.35}
+#stampGrid .got{background:#ffe9a8;border:2px solid var(--ink)}
+#stampGrid .got canvas{filter:none;opacity:1}
+#stampGrid .pop canvas{animation:stamp .5s .15s backwards}
+@keyframes stamp{0%{transform:scale(2.6) rotate(-25deg);opacity:0}70%{transform:scale(.85)}}
+#tastes{display:flex;justify-content:center;gap:.4em}
+#tastes button{font-size:.86em!important;display:flex;flex-direction:column;background:#fff7eb;width:5.4em;min-width:0;gap:.16em;border:2px solid #cdb29a;padding:.28em 0;margin:0}
+#tastes [aria-pressed=true]{border-color:var(--ink);background:#ffdf71}
+#tastes :disabled{cursor:default;color:#a08777}
+#tastes :disabled canvas{filter:grayscale(1) brightness(.75);opacity:.5}
+#tastes canvas{width:2.6em}
+@media(max-width:420px){#card{padding-inline:.6em;font-size:clamp(13px,3.7vw,16px)}}
+@media(max-height:520px) and (min-aspect-ratio:3/2){
+ #card{width:min(94vw,44em);padding:.5em 1em .6em}
+ #stampGrid{grid-template-columns:repeat(6,1fr)}
+ #card h3{display:none}
+ #tastes{margin-top:.6em}
+}

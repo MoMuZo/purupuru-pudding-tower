@@ -92,6 +92,8 @@ function reset(nextOrder=null){
  $('count').textContent=0
  document.body.classList.toggle('playing',!!order)
  updateTicket()
+ // タイトルに戻るたびに、スタンプの数を数え直す
+ if(typeof refreshStamps==='function')refreshStamps()
 }
 initCafe()
 initDuel()
@@ -99,7 +101,7 @@ initTraining()
 initLive()
 reset()
 function drop(){
- if(gig||concert.open||duel||match.open||school.open||mode!=='move'||dialog.open||menu.open)return
+ if(gig||concert.open||duel||match.open||school.open||card.open||mode!=='move'||dialog.open||menu.open)return
  slide=slip();ticking=true
  mode='fall';timer=0;tune([620,420,300],.043)
 }
@@ -154,7 +156,7 @@ canvas.onpointerdown=e=>{
 }
 $('drop').onclick=drop
 window.onkeydown=e=>{
- if(match.open||school.open||concert.open)return
+ if(match.open||school.open||concert.open||card.open)return
  if(gig){
    if(e.code==='Escape'){e.preventDefault();pauseGig()}
    if(['Space','Enter'].includes(e.code)&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!(e.target.closest('nav')&&e.target.matches(':focus-visible'))){
@@ -395,6 +397,8 @@ function draw(){
    const s=mode==='move'?Math.sin(clock*4.4)*.023:0
    put(atLevel(n)[mode==='move'?(clock%3.65>3.49?2:0):3],X,Y-14*P,P,1+s,1-s)
    drawHat(put,X,Y,P,1-s)
+   // 金のプリンはきらきら光る
+   if(pudSkin===skins.gold&&mode==='move'&&atLevel(n)===pudSkin){glitter(X-24*P,Y-20*P,P*.5);glitter(X+23*P,Y-8*P,P*.4,2)}
    ctx.restore()
  }
  for(let q of particles){put(q.k?shine:star,center+q.x*P,dest+P*(q.y+gap),P*Math.min(.73,q.life*3))}

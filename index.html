@@ -18,6 +18,7 @@
  <span id="reward"></span>
 </div>
 <nav>
+<button id="stamps" class="box" aria-label="スタンプカード"><canvas id="stampIcon"></canvas><b id="stampCount">0</b></button>
 <button id="audio" class="box" aria-label="効果音" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 9h4V7h2V5h2V3h2v18h-2v-2H8v-2H6v-2H2z"/><path class="on" d="M14 8h2v2h2v4h-2v2h-2v-2h1v-4h-1zm3-5h2v2h2v3h2v8h-2v3h-2v2h-2v-3h2v-3h2V9h-2V6h-2z"/><path class="off" d="M15 8h2v2h2V8h2v2h-2v3h2v2h-2v-2h-2v2h-2v-2h2v-3h-2z"/></svg></button>
 <button id="help" class="box" aria-label="あそびかた"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h2v7h-3v2h-2v2h-4v-4h3v-2h2V7H9v3H5V5h2zm3 15h4v4h-4z"/></svg></button>
 </nav>
@@ -72,6 +73,14 @@
  <button class="box main" id="again" hidden></button>
  <button class="simple" id="change" hidden>相手を選ぶ</button>
  <button class="simple" id="exitRace">タイトルにもどる</button>
+</dialog>
+<dialog id="card" aria-labelledby="cardTitle" class="box">
+ <h2 id="cardTitle">スタンプカード</h2>
+ <div class="subtitle">いろんな遊びで集めよう！　<b id="cardCount"></b></div>
+ <div id="stampGrid"></div>
+ <h3>プリンの味</h3>
+ <div id="tastes"></div>
+ <button id="closeCard" class="simple">タイトルにもどる</button>
 </dialog>
 <dialog id="menu" aria-labelledby="menuTitle" class="box">
  <h2 id="menuTitle">きょうの注文</h2>
@@ -162,5 +171,5 @@
  <button class="simple" id="exitGig">タイトルにもどる</button>
 </dialog>
 </main>
-<script src="art.js"></script><script src="cafe.js"></script><script src="duel.js"></script><script src="training.js"></script><script src="live.js"></script><script src="game.js"></script><script src="music.js"></script>
+<script src="art.js"></script><script src="cafe.js"></script><script src="duel.js"></script><script src="training.js"></script><script src="live.js"></script><script src="game.js"></script><script src="music.js"></script><script src="stamps.js"></script>
 </html>

@@ -77,7 +77,13 @@ const berry=flavor([0xd8615f,0xfe8990,0xffb9bc,0xffc5bf,0xff9999,0xffede5])
 const matcha=flavor([0x669853,0x90bf59,0xc3e875,0xd0ec88,0xadde6a,0xf3ffd0])
 const frost=flavor([0x5f9fd6,0x94cdf0,0xd2efff,0xe2f6ff,0xb7e2fa,0xffffff])
 // つるつるの注文では、ひんやりした色のプリンになる
-const atLevel=i=>ruleAt(i)==='ice'?frost:(i+1)%10===0?matcha:(i+1)%5===0?berry:puds
+// スタンプカードのごほうびで選べる味。pudSkin が今のふつうのプリン
+const skins={plain:puds,
+ choco:flavor([0x74452c,0xa0663b,0xc68a56,0xd29863,0xb47747,0xf3d5ad]),
+ grape:flavor([0x7650b3,0x9f77dd,0xcbadfb,0xd7bdff,0xb590ef,0xf4eaff]),
+ gold:flavor([0xb8860b,0xe6b41f,0xfff07a,0xfffbd0,0xffd84a,0xffffff])}
+let pudSkin=puds
+const atLevel=i=>ruleAt(i)==='ice'?frost:(i+1)%10===0?matcha:(i+1)%5===0?berry:pudSkin
 const plate=rim(sprite(91,23,({oval,r})=>{
  oval(45,13,35,7,'#6495c7');oval(45,12,34,7,'#97d7ea')
  oval(45,11,43,8,'#6bb3de');oval(45,9,43,8,'#c6f7ff');oval(45,8,42,7,'#fffef4')

@@ -130,8 +130,49 @@ async function run(){
    assert.deepEqual(await check(()=>[duel.cherry,duel.lanes[0].hex,duel.lanes.map(lane=>lane.notice)]),[false,null,['あいこ！','あいこ！']])
    await check(()=>{updateRace(1.1);$('exitRace').click()})
    assert.deepEqual(await check(()=>[duel,stack.length,mode]),[null,0,'move'])
+   // 2段差でホイップの端を狙う。ぴったり圏外からも追いつき、解除と金の実の先取りができる。
+   assert.deepEqual(await check(()=>{
+     startRace(null);updateRace(2)
+     const [a,b]=duel.lanes
+     b.pile=[0,0]
+     a.x=13;a.curse='dark';a.hex={kind:'dark',left:1};duel.cherry=true
+     draw();raceInput(0);updateRace(.33);draw()
+     return [a.pile.length,a.creams,a.clears,a.curse,a.hex,a.chain,b.hex.left,duel.cherry]
+   }),[2,1,1,null,null,0,2,false])
+   // 落下を始めてから相手が2段差をつけても、あとから2段ボーナスを付けない。
+   assert.deepEqual(await check(()=>{
+     startRace(null);updateRace(2)
+     const [a,b]=duel.lanes
+     b.pile=[0];a.x=10;raceInput(0);b.pile.push(0)
+     const cream=hasCream(a)
+     updateRace(.33)
+     return [cream,a.pile.length,a.creams]
+   }),[false,1,0])
+   // 同点ならぴったりでおじゃまを解除。追加の1段は付かない。
+   assert.deepEqual(await check(()=>{
+     startRace(null);updateRace(2)
+     const a=duel.lanes[0]
+     a.x=0;a.curse='rush';a.hex={kind:'rush',left:1}
+     raceInput(0);updateRace(.33)
+     return [a.pile.length,a.clears,a.curse,a.hex]
+   }),[1,1,null,null])
+   // 固定した側だけが毎回ホイップ付き。端は1段、7段から連続ぴったりを決めても8段で終了。
+   assert.deepEqual(await check(()=>{
+     $('whipMode').value='1';startRace(null);updateRace(2)
+     const b=duel.lanes[1]
+     const active=duel.lanes.map(hasCream)
+     b.pile=[0];b.x=24;raceInput(1);updateRace(.33)
+     const edge=b.pile.length
+     b.pile=Array(7).fill(0);updateRace(.36)
+     b.chain=1;b.x=0;raceInput(1);updateRace(.33)
+     return [active,edge,b.pile.length,b.creams,duel.winner]
+   }),[[false,true],2,8,1,1])
+   assert.deepEqual(await check(()=>{
+     startRace(opponents[1])
+     return [duel.help,...duel.lanes.map(hasCream)]
+   }),[-1,false,false])
    assert.deepEqual(errors,[])
-   console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード、CPU・ふたり対戦 OK')
+   console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード、CPU・ふたり対戦、ホイップ、おじゃま解除 OK')
  }finally{
    server.close()
    await browser.close()

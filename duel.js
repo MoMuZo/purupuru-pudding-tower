@@ -9,11 +9,23 @@ const raceGoal=8
 // 金の実を先に取ると、相手の次の2個にしかけが付く。注文モードのしかけと同じ3種類
 const curses={ice:'つるつる',dark:'まっくら',rush:'はやい'}
 const cherryFirst=3,cherryEvery=4.5,curseCount=2
+// 2段以上リードされたら、ホイップに合わせて追い上げられる。
+const creamRadius=13
+const creamEdge=24
+function hasCream(lane){
+ if(lane.state==='fall')return lane.cream
+ if(lane.state!=='swing')return false
+ if(duel.help>=0)return lane.i===duel.help
+ return duel.lanes[1-lane.i].pile.length-lane.pile.length>=2
+}
 let duel=null
 function initDuel(){
  $('versus').onclick=()=>{if(!order&&!stack.length&&mode==='move')raceDialog('select')}
  $('pause').onclick=pauseRace
  $('duo').onclick=()=>startRace(null)
+ copy('whipIcon',whip)
+ $('whipMode').onchange=showWhipHint
+ showWhipHint()
  $('exitRace').onclick=endRace
  $('change').onclick=()=>raceDialog('select')
  $('again').onclick=()=>{
@@ -32,6 +44,11 @@ function initDuel(){
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRace()})
 }
+function showWhipHint(){
+ const side=Number($('whipMode').value)
+ $('whipHint').textContent=side<0?'遅れた方にホイップが出るよ。':
+   (side+1)+'Pだけ毎回ホイップ付き！'
+}
 function pauseRace(){
  if(duel&&!match.open&&duel.winner===null)raceDialog('pause')
 }
@@ -40,6 +57,8 @@ function raceDialog(view){
  $('players').hidden=!select
  $('again').hidden=$('change').hidden=select
  $('rules').hidden=result
+ $('whipWhen').textContent=view==='pause'&&duel.help>=0?(duel.help+1)+'Pは毎回ホイップ付き！':'2段遅れるとホイップ出現！'
+ $('totals').hidden=!result
  $('standings').hidden=!result
  $('champ').hidden=!result
  $('again').textContent=result?'再戦する':'つづける'
@@ -56,6 +75,7 @@ function raceDialog(view){
    }
  }else if(result){
    const [a,b]=duel.lanes,w=duel.winner
+   $('totals').textContent='ホイップ成功　'+a.creams+' 対 '+b.creams+'\nおじゃま解除　'+a.clears+' 対 '+b.clears
    const name=w===0?'1P':duel.other
    $('matchTitle').textContent=w===2?'引き分け！':name+'の勝ち！'
    copy('champ',w===2?trophy:w===0?berry[1]:duel.bot?customers[duel.bot.guest][1]:frost[1])
@@ -76,9 +96,11 @@ function startRace(bot){
  match.close()
  document.activeElement.blur()
  const other=bot?orders[bot.guest].name:'2P'
- duel={bot,other,lanes:[],elapsed:0,countdown:1.95,winner:null,celebrate:0,cherry:false,wait:cherryFirst,toss:null}
+ const help=bot?-1:Number($('whipMode').value)
+ duel={bot,other,help,lanes:[],elapsed:0,countdown:1.95,winner:null,celebrate:0,cherry:false,wait:cherryFirst,toss:null}
  for(let i=0;i<2;i++){
-   const lane={i,bot:i?bot:null,pile:[],chain:0,round:0,notice:'',flash:0,hex:null,curse:null,claim:false,dir:1}
+   const lane={i,bot:i?bot:null,pile:[],chain:0,round:0,notice:'',flash:0,
+     hex:null,curse:null,claim:false,dir:1,cream:false,creams:0,clears:0,burst:0}
    duel.lanes.push(lane)
    nextPiece(lane)
    $('score'+i).textContent='0'
@@ -120,7 +142,9 @@ function nextPiece(lane){
 }
 // プリンが今どちらへ進んでいるか
 const heading=lane=>-lane.side*Math.sign(Math.sin(lane.speed*lane.t))||-lane.side
-function release(lane){
+function release(lane,cream=hasCream(lane)){
+ // 判定は落とした瞬間に固定し、落下中の相手の着地には左右されない。
+ lane.cream=cream
  lane.dir=heading(lane)
  lane.state='fall';lane.t=0
  tune(lane.i?[560,390]:[680,480],.045,.09)
@@ -145,31 +169,41 @@ function raceLand(lane){
  const dx=lane.x-lane.center
  lane.t=0;lane.flash=.48
  lane.fromLevel=lane.pile.length
- if(Math.abs(dx)>(lane.pile.length?17:24)){
+ if(Math.abs(dx)>(lane.cream?creamEdge:lane.pile.length?17:24)){
    lane.chain=0;lane.state='miss';lane.notice='ミス！'
    tune([270,190],.09);return
  }
  const nice=Math.abs(dx)<=5
  lane.chain=nice?lane.chain+1:0
- const twin=lane.chain===2&&lane.pile.length<raceGoal-1
+ const hitCream=lane.cream&&Math.abs(dx)<=creamRadius
+ const boosted=hitCream&&lane.pile.length<raceGoal-1
+ const cleared=(hitCream||nice)&&!!(lane.curse||lane.hex)
+ if(cleared){
+   lane.hex=null;lane.curse=null;lane.clears++
+ }
+ if(hitCream)lane.creams++
+ if(boosted||cleared)lane.burst=.62
+ const twin=(boosted||lane.chain===2)&&lane.pile.length<raceGoal-1
  if(lane.chain===2)lane.chain=0
  lane.state='bounce'
  // お皿の中央に少し寄せて、両レーンのプリンを画面内に保つ。
- lane.x=nice?lane.center:Math.max(-14,Math.min(14,lane.x))
+ lane.x=nice||boosted?lane.center:Math.max(-14,Math.min(14,lane.x))
  lane.pile.push(lane.x)
  if(twin)lane.pile.push(lane.x)
- lane.notice=twin?'ダブル！ +2':nice?'ぴったり！':''
- lane.claim=nice&&duel.cherry
+ lane.notice=twin?(cleared?'解除！ +2':boosted?'ホイップ +2':'ダブル！ +2'):
+             cleared?'解除！':nice?'ぴったり！':''
+ lane.claim=(nice||hitCream)&&duel.cherry
  $('score'+lane.i).textContent=lane.pile.length
- tune(twin?[660,880,1100,1320]:nice?[659,988]:[523],.055,.14)
+ tune(boosted?[784,1175,1568]:cleared?[988,1319]:twin?[660,880,1100,1320]:nice?[659,988]:[523],.055,.14)
  if(!lane.bot)buzz(twin?[16,30,16]:9)
 }
-function advanceLane(lane,dt){
+function advanceLane(lane,dt,cream){
  lane.flash=Math.max(0,lane.flash-dt)
+ lane.burst=Math.max(0,lane.burst-dt)
  lane.t+=dt
  if(lane.state==='swing'){
    lane.x=lane.center+lane.side*lane.span*Math.cos(lane.speed*lane.t)
-   if(lane.bot&&lane.t>=lane.release)release(lane)
+   if(lane.bot&&lane.t>=lane.release)release(lane,cream)
  }else if(lane.state==='fall'){
    if(lane.t>=.32)raceLand(lane)
  }else if(lane.t>=(lane.state==='miss'?.78:.35))nextPiece(lane)
@@ -191,7 +225,8 @@ function updateRace(dt){
  const elapsed=duel.elapsed.toFixed(1)+'秒'
  if($('raceTime').textContent!==elapsed)$('raceTime').textContent=elapsed
  // 両側を更新してから決着を判定。同フレームなら引き分け。
- for(const lane of duel.lanes)advanceLane(lane,dt)
+ const creams=duel.lanes.map(hasCream)
+ for(const lane of duel.lanes)advanceLane(lane,dt,creams[lane.i])
  if(duel.toss&&(duel.toss.t+=dt)>=.45)duel.toss=null
  if(!duel.cherry&&(duel.wait-=dt)<=0){duel.cherry=true;tune([1175,1568],.06,.1)}
  // 金の実も同着なら、どちらのものにもならない
@@ -204,7 +239,7 @@ function updateRace(dt){
      const kinds=Object.keys(curses)
      rival.hex={kind:kinds[Math.floor(Math.random()*kinds.length)],left:curseCount}
      duel.toss={to:rival.i,t:0}
-     if(!taker.notice.startsWith('ダブル'))taker.notice='金の実ゲット！'
+     if(taker.notice==='ぴったり！')taker.notice='金の実ゲット！'
      tune([784,988,1319],.06,.15)
      if(!rival.bot)buzz([30,30,30])
    }else for(const lane of takers)lane.notice='あいこ！'
@@ -221,7 +256,8 @@ function updateRace(dt){
 }
 
 function drawRace(){
- const floor=H*.805,start=H*.335
+ const compact=H/dpr<=530
+ const floor=H*(compact?.764:.795),start=H*(compact?.38:.35)
  // 着地後に少しずつ両レーンを引いて、最上段と次のプリンの間に隙間を残す。
  const level=Math.max(...duel.lanes.map(lane=>{
    if(lane.state!=='bounce')return lane.pile.length
@@ -257,9 +293,12 @@ function drawRace(){
      put(flavor[lane.state==='bounce'||duel.winner===lane.i?1:0],mid+lane.pile[i]*k,floor-(gap*i+14*(1-jump))*k,1+jump,1-jump)
    }
    const x=mid+lane.x*k
+   const cream=hasCream(lane)&&duel.winner===null
+   const aim=lane.x+(lane.curse==='ice'?heading(lane)*6:0)
+   const inside=cream&&Math.abs(aim-lane.center)<=creamRadius
    if(lane.state==='swing'){
-     const almost=Math.abs(lane.x+(lane.curse==='ice'?heading(lane)*6:0)-lane.center)<=5
-     ctx.fillStyle=almost?'#ffdb38':'#ffffffde'
+     const almost=Math.abs(aim-lane.center)<=5
+     ctx.fillStyle=almost?'#ffdb38':inside?'#00b28a':'#ffffffde'
      for(let y=start+4*k;y<top-3*k;y+=6*k)ctx.fillRect(Math.round(x-k*.6),Math.round(y),Math.ceil(k*1.2),Math.ceil(k*3))
      ctx.fillStyle='#5f335131'
      ctx.beginPath();ctx.ellipse(x,top-k,13*k,2*k,0,0,Math.PI*2);ctx.fill()
@@ -285,13 +324,38 @@ function drawRace(){
      g.addColorStop(0,'#120d2a00');g.addColorStop(.55,'#120d2a22');g.addColorStop(1,'#120d2ae0')
      ctx.fillStyle=g;ctx.fillRect(left,0,W/2,H)
    }
+   // まっくらのときにも救済範囲だけは分かるようにする。
+   if(cream){
+     const cx=mid+lane.center*k
+     const active=lane.state==='swing'
+     put(whip,cx,top-6*k)
+     if(active){
+       const size=Math.round(Math.max(k*6.8,13*dpr))
+       ctx.font='bold '+size+'px dot,monospace'
+       ctx.textAlign='center';ctx.strokeStyle=ink;ctx.lineWidth=Math.max(3*dpr,k*1.5);ctx.lineJoin='round'
+       ctx.fillStyle=inside?'#70ffce':milk
+       const label=n===raceGoal-1?'ホイップ':'ホイップ +2'
+       const y=H*(compact?.847:.856)
+       ctx.strokeText(label,mid,y);ctx.fillText(label,mid,y)
+       if(inside){
+         for(const side of [-1,1])put(shine,cx+side*20*k,top-12*k,1+.2*Math.sin(duel.elapsed*8))
+       }
+     }
+   }
+   if(lane.burst&&duel.winner===null){
+     const f=1-lane.burst/.62
+     for(let j=0;j<10;j++){
+       const a=j*Math.PI/5
+       put(j%2?shine:star,mid+lane.center*k+Math.cos(a)*k*(19+f*22),top+k*(10+Math.sin(a)*(12+20*f)),1-f)
+     }
+   }
    const kind=lane.curse||lane.hex?.kind
    if(kind&&duel.winner===null){
-     const size=Math.round(Math.max(k*7,12*dpr)),y=H*.19+size
+     const size=Math.round(Math.max(k*7,13*dpr)),y=H*(compact?.20:.172)+size
      ctx.font='bold '+size+'px dot,monospace'
      ctx.textAlign='center';ctx.lineWidth=Math.max(3*dpr,k*1.5);ctx.lineJoin='round'
      ctx.strokeStyle=ink;ctx.fillStyle={ice:'#bfeaff',dark:'#d7c2ff',rush:'#ffb0a6'}[kind]
-     const text='おじゃま '+curses[kind]
+     const text=curses[kind]+' ×'+((lane.curse?1:0)+(lane.hex?.left||0))
      ctx.strokeText(text,mid,y);ctx.fillText(text,mid,y)
    }
    if(lane.flash&&lane.notice&&duel.winner===null){

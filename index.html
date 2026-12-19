@@ -48,10 +48,24 @@
  <canvas id="champ"></canvas>
  <h2 id="matchTitle">プリン対戦</h2>
  <div id="standings" hidden></div>
- <div id="rules">先に<b>8段</b>積んだら勝ち！<br>ぴったり2連続で<b>一気に2段</b>。<br>外しても続けられるよ。<br>金の実は、ぴったりで先取り！<br>相手の次の2個に<b>おじゃま</b>。</div>
+ <div id="totals" hidden></div>
+ <div id="rules">
+  先に<b>8段</b>で勝ち！ ぴったり2連続で<b>＋2段</b>。<br>
+  金の実を先取り！ 相手におじゃま2回<br>
+  <div id="whipRule"><canvas id="whipIcon"></canvas><span><span id="whipWhen"></span><br>緑か金の点線で落として<b>＋2段</b>。<br>ぴったりかホイップ成功で<br>おじゃま解除＆金の実ゲット！</span></div>
+ </div>
  <div id="players">
   <h3>ひとりで CPU対戦</h3>
   <div id="bots"></div>
+  <div id="localPlay">
+   <label for="whipMode">ふたり用ホイップ</label>
+   <select id="whipMode">
+    <option value="-1">自動</option>
+    <option value="0">1Pに固定</option>
+    <option value="1">2Pに固定</option>
+   </select>
+   <small id="whipHint" aria-live="polite"></small>
+  </div>
   <button class="box" id="duo">ふたりで対戦</button>
   <small>同じ画面の左右をタップ、または F と J</small>
  </div>

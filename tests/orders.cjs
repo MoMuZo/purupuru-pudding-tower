@@ -209,25 +209,6 @@ async function run(){
      startRace(opponents[1])
      return [duel.help,...duel.lanes.map(hasCream)]
    }),[-1,false,false])
-   // スタンプは各モードの保存済みの記録から数え、集めた数で味が選べるようになる。
-   await check(()=>{
-     for(const key of Object.keys(localStorage))if(key.startsWith('purutower-'))localStorage.removeItem(key)
-     const put=(k,v)=>localStorage.setItem('purutower-'+k,v)
-     put('best',20);put('medal-0',1);put('wins-0',1);put('gig-104',1199);put('skin','gold')
-   })
-   await page.reload()
-   assert.deepEqual(await check(()=>[stampCount(),taste,$('stamps').classList.contains('fresh')]),[4,'plain',true])
-   // カードを開いている間は、スペースキーでプリンを落とさない。
-   await check(()=>$('stamps').click())
-   await page.keyboard.press('Space')
-   assert.equal(await check(()=>mode),'move')
-   // まだ選べない味は押しても変わらない。
-   await check(()=>{$('tastes').children[1].click();$('tastes').children[2].click()})
-   assert.deepEqual(await check(()=>[card.open,taste,pudSkin===skins.choco,$('stamps').classList.contains('fresh'),$('stampGrid').querySelectorAll('.got').length]),[true,'choco',true,false,4])
-   await check(()=>{card.close();localStorage.setItem('purutower-gig-104',1200);reset()})
-   assert.deepEqual(await check(()=>[stampCount(),$('stampCount').textContent,$('stamps').classList.contains('fresh')]),[5,'5',true])
-   await page.reload()
-   assert.deepEqual(await check(()=>[taste,pudSkin===skins.choco]),['choco',true])
    // 音のボタンは、音楽と効果音 → 効果音のみ → 音なし の順に切り替わり、設定は保存される。
    const audio=()=>check(()=>[sound,music,$('audio').dataset.music,$('audio').getAttribute('aria-label')])
    assert.deepEqual(await audio(),[true,true,'1','音楽と効果音'])
@@ -283,6 +264,27 @@ async function run(){
    assert.deepEqual(await check(()=>[gig.points,gig.max,gig.perfect,read('gig-132'),best]),[2400,24,24,'2400',41])
    await page.click('#exitGig')
    assert.deepEqual(await check(()=>[gig,mode,stack.length,school.open,concert.open]),[null,'move',0,false,false])
+   // スタンプは各モードの保存済みの記録から数え、集めた数で味が選べるようになる。
+   await check(()=>{
+     for(const key of Object.keys(localStorage))if(key.startsWith('purutower-'))localStorage.removeItem(key)
+     const put=(k,v)=>localStorage.setItem('purutower-'+k,v)
+     put('best',20);put('medal-0',1);put('wins-0',1);put('gig-104',1199);put('skin','gold')
+   })
+   await page.reload()
+   assert.deepEqual(await check(()=>[stampCount(),taste,$('stamps').classList.contains('fresh')]),[4,'plain',true])
+   // カードを開いている間は、スペースキーでプリンを落とさない。
+   await check(()=>$('stamps').click())
+   await page.keyboard.press('Space')
+   assert.equal(await check(()=>mode),'move')
+   // まだ選べない味は押しても変わらない。
+   await check(()=>{$('tastes').children[1].click();$('tastes').children[2].click()})
+   assert.deepEqual(await check(()=>[card.open,taste,pudSkin===skins.choco,$('stamps').classList.contains('fresh'),$('stampGrid').querySelectorAll('.got').length]),[true,'choco',true,false,4])
+   await check(()=>{card.close();localStorage.setItem('purutower-gig-104',1200);reset()})
+   assert.deepEqual(await check(()=>[stampCount(),$('stampCount').textContent,$('stamps').classList.contains('fresh')]),[5,'5',true])
+   // 後のライブの確認に影響しないよう、ここで足した記録は消しておく。
+   await check(()=>localStorage.removeItem('purutower-gig-104'))
+   await page.reload()
+   assert.deepEqual(await check(()=>[taste,pudSkin===skins.choco]),['choco',true])
    assert.deepEqual(errors,[])
    console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード、空の教室、CPU・ふたり対戦、ホイップ、おじゃま解除、試聴、プリンライブ OK')
  }finally{

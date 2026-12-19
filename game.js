@@ -89,9 +89,10 @@ function reset(nextOrder=null){
  updateTicket()
 }
 initCafe()
+initDuel()
 reset()
 function drop(){
- if(mode!=='move'||dialog.open||menu.open)return
+ if(duel||match.open||mode!=='move'||dialog.open||menu.open)return
  slide=slip();ticking=true
  mode='fall';timer=0;tune([620,420,300],.043)
 }
@@ -120,11 +121,17 @@ dialog.onclose=()=>{
  document.activeElement.blur()
  if(action==='menu')openMenu()
 }
-canvas.onpointerdown=e=>{if(e.button===0)drop()}
+canvas.onpointerdown=e=>{
+ if(e.button!==0)return
+ if(duel)raceInput(duel.bot||e.clientX<canvas.clientWidth/2?0:1)
+ else drop()
+}
 $('drop').onclick=drop
 window.onkeydown=e=>{
+ if(match.open)return
+ if(duel){raceKey(e);return}
  if(dialog.open||menu.open||!['Space','Enter'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return
- if(e.target.closest('nav,#cafe')&&e.target.matches(':focus-visible'))return
+ if(e.target.closest('nav,#cafe,#versus')&&e.target.matches(':focus-visible'))return
  e.preventDefault();if(!e.repeat)drop()
 }
 const gap=25
@@ -236,6 +243,7 @@ function update(dt){
  particles=particles.filter(q=>q.life>0)
 }
 function draw(){
+ if(duel){drawRace();return}
  const center=W/2, floor=.733*H+scroll*P, n=stack.length
  const dest=floor-n*gap*P, start=(n||order ? (portrait&&H/dpr<655 ? .35 : .312) : portrait ? .48 : .445)*H
  const put=(s,x,y,k=P,a=1,b=1)=>ctx.drawImage(s,Math.round(x-s.width*k*a/2),Math.round(y-s.height*k*b/2),Math.round(s.width*k*a),Math.round(s.height*k*b))
@@ -372,7 +380,12 @@ function draw(){
 }
 let last=0
 function frame(now){
- if(!dialog.open&&!menu.open&&!document.hidden){update(Math.min(.05,(now-last)/1000));draw()}
+ if(!dialog.open&&!menu.open&&!match.open&&!document.hidden){
+   const dt=Math.min(.05,(now-last)/1000)
+   if(duel)updateRace(dt)
+   else update(dt)
+   draw()
+ }
  last=now;requestAnimationFrame(frame)
 }
 ready=true;requestAnimationFrame(frame)

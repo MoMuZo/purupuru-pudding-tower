@@ -8,7 +8,7 @@ const {chromium}=require('playwright')
 const types={html:'text/html',woff:'font/woff',css:'text/css',js:'application/javascript'}
 const server=http.createServer((req,res)=>{
  const file=req.url.slice(1)
- if(!['art.js','game.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
+ if(!['art.js','duel.js','game.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
    res.writeHead(404).end()
    return
  }
@@ -50,7 +50,7 @@ async function run(){
      await check(()=>$('choose').click())
      await page.waitForFunction(()=>!order,null,{polling:20})
    }
-   await check(()=>{openMenu();$('options').lastChild.click();menu.close()})
+   await check(()=>{openMenu();$('showHats').click();$('options').lastChild.click();menu.close()})
    await page.reload()
    assert.deepEqual(await check(()=>[hat,...medals]),[6,2,2,2,2,2,2])
    // 特急の注文は、時間切れで失敗する。
@@ -83,8 +83,34 @@ async function run(){
    assert.deepEqual(await check(()=>[saves,fruitCount,mode]),[1,0,'move'])
    await check(()=>{for(let j=0;j<30;j++)place(0)})
    assert.deepEqual(await check(()=>[stack.length,mode]),[41,'move'])
+   // 左右とも同じフレームに着地したら、レーンの更新順で勝敗を決めない。
+   await check(()=>{reset();$('versus').click();$('duo').click();raceInput(0)})
+   assert.equal(await check(()=>duel.lanes[0].state),'swing')
+   await check(()=>updateRace(2))
+   for(const count of [1,3,4,6,7,8]){
+     await check(()=>duel.lanes.forEach(lane=>lane.x=lane.center))
+     await page.keyboard.down('f')
+     await page.keyboard.down('j')
+     await page.keyboard.up('f')
+     await page.keyboard.up('j')
+     assert.deepEqual(await check(()=>{
+       updateRace(.33);draw();updateRace(.36)
+       return duel.lanes.map(lane=>lane.pile.length)
+     }),[count,count])
+   }
+   assert.equal(await check(()=>duel.winner),2)
+   await check(()=>{updateRace(1.1);$('again').click();updateRace(2);raceInput(0);updateRace(.34)})
+   assert.equal(await check(()=>duel.lanes[0].state),'miss')
+   await check(()=>{updateRace(.84);pauseRace()})
+   assert.deepEqual(await check(()=>[match.open,duel.lanes[0].state]),[true,'swing'])
+   await check(()=>{$('change').click();$('bots').lastChild.click();updateRace(2)
+     for(let i=0;i<1200&&duel.winner===null;i++)updateRace(1/60)
+   })
+   assert.equal(await check(()=>duel.winner),1)
+   await check(()=>{updateRace(1.1);$('exitRace').click()})
+   assert.deepEqual(await check(()=>[duel,stack.length,mode]),[null,0,'move'])
    assert.deepEqual(errors,[])
-   console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード OK')
+   console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード、CPU・ふたり対戦 OK')
  }finally{
    server.close()
    await browser.close()

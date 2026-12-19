@@ -26,9 +26,19 @@ function initCafe(){
  copy('host',customers[0][0])
  $('cafe').onclick=openMenu
  $('back').onclick=()=>menu.close()
+ $('showHats').onclick=()=>switchShelf($('wardrobe').hidden)
  $('choose').onclick=()=>dialog.close(delivered&&fulfilled()?'title':'menu')
  menu.onclose=()=>document.activeElement.blur()
  renderMenu()
+}
+function switchShelf(show){
+ $('orders').hidden=show
+ $('wardrobe').hidden=!show
+ $('showHats').textContent=show?'注文にもどる':'かざりを変える'
+ $('menuTitle').textContent=show?'プリンのかざり':'きょうの注文'
+ menu.querySelector('.tip').hidden=show
+ menu.querySelector('.subtitle').hidden=show
+ menu.scrollTop=0
 }
 function renderMenu(){
  $('orders').replaceChildren()
@@ -45,7 +55,8 @@ function renderMenu(){
    }
    $('orders').append(b)
  })
- $('wardrobe').hidden=!medals.includes(2)
+ $('showHats').hidden=!medals.includes(2)
+ switchShelf(false)
  $('options').replaceChildren()
  for(let i=-1;i<orders.length+Number(allGold());i++){
    const royal=i===orders.length
@@ -67,6 +78,7 @@ function openMenu(){
  if(mode!=='move'||stack.length||order)return
  renderMenu()
  menu.showModal()
+ menu.scrollTop=0
 }
 function updateTicket(){
  $('ticket').hidden=!order

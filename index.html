@@ -22,7 +22,8 @@
 <button id="help" class="box" aria-label="あそびかた"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h2v7h-3v2h-2v2h-4v-4h3v-2h2V7H9v3H5V5h2zm3 15h4v4h-4z"/></svg></button>
 </nav>
 <div class="controls"><div class="actions"><button id="drop" class="box main"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v10h6v3h-3v3h-3v3H9v-3H6v-3H3v-3h6z"/></svg>おとす！</button>
-<button id="cafe" class="box"><canvas id="host"></canvas>注文モード</button></div>
+<button id="cafe" class="box"><canvas id="host"></canvas>注文モード</button>
+<button id="versus" class="box"><span>VS</span>対戦</button></div>
 <div class="hint"><kbd>SPACE</kbd> キーでもOK</div><div class="touch">画面のどこでもタップ</div></div>
 <section id="ticket" class="box" aria-live="polite" hidden>
  <canvas id="guest"></canvas>
@@ -30,9 +31,38 @@
  <div class="track"><i id="progress"></i></div></div>
  <span id="extra"></span>
 </section>
+<section id="arena" hidden>
+ <div id="banner"><button class="box" id="pause" aria-label="一時停止">Ⅱ</button>
+ <strong>8段先取</strong><output id="raceTime">0.0秒</output></div>
+ <div id="lanes">
+  <div><canvas id="pOne"></canvas><span>1P</span><b id="score0">0</b>段</div>
+  <div><canvas id="pTwo"></canvas><span id="rival">2P</span><b id="score1">0</b>段</div>
+ </div>
+ <div id="pads">
+  <button class="box" id="pad0"><kbd>F</kbd> 1P おとす</button>
+  <button class="box" id="pad1"><kbd>J</kbd> 2P おとす</button>
+ </div>
+ <strong id="signal" aria-live="polite"></strong>
+</section>
+<dialog class="box" id="match" aria-labelledby="matchTitle">
+ <canvas id="champ"></canvas>
+ <h2 id="matchTitle">プリン対戦</h2>
+ <div id="standings" hidden></div>
+ <div id="rules">先に<b>8段</b>積んだら勝ち！<br>ぴったり2連続で<b>一気に2段</b>。<br>外しても続けられるよ。</div>
+ <div id="players">
+  <h3>ひとりで CPU対戦</h3>
+  <div id="bots"></div>
+  <button class="box" id="duo">ふたりで対戦</button>
+  <small>同じ画面の左右をタップ、または F と J</small>
+ </div>
+ <button class="box main" id="again" hidden></button>
+ <button class="simple" id="change" hidden>相手を選ぶ</button>
+ <button class="simple" id="exitRace">タイトルにもどる</button>
+</dialog>
 <dialog id="menu" aria-labelledby="menuTitle" class="box">
  <h2 id="menuTitle">きょうの注文</h2>
  <div class="subtitle">好きなお客さんを選んでね。</div>
+ <button type="button" class="simple" id="showHats" hidden>かざりを変える</button>
  <div id="orders"></div>
  <p class="tip">指定の段数でクリア！<br>好みもかなえて、おそろいの飾りをゲット！</p>
  <section id="wardrobe" hidden>
@@ -61,5 +91,5 @@
  <button id="choose" class="simple" hidden>注文を選び直す</button>
 </dialog>
 </main>
-<script src="art.js"></script><script src="cafe.js"></script><script src="game.js"></script>
+<script src="art.js"></script><script src="cafe.js"></script><script src="duel.js"></script><script src="game.js"></script>
 </html>

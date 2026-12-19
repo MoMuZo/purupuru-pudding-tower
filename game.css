@@ -170,3 +170,87 @@ dialog button{font-size:1.4em!important;margin:auto}
  #wardrobe{display:flex;justify-content:center;align-items:center;gap:1em;margin-top:.9em}
  #wardrobe h3{margin:0}
 }
+
+/* 対戦 */
+#versus{padding:0 .8em;gap:.35em;font-size:.91em;letter-spacing:.04em;-webkit-text-stroke:.05em;background:#fff0a5}
+#versus span{color:#b83248;font:bold 1.2em monospace;transform:skew(-10deg)}
+#wardrobe h3{display:none}
+#showHats{margin:.2em auto .65em}
+#match{overflow:auto;max-height:92dvh;padding:1.2em 1em}
+#match h2{margin:.2em 0 .38em}
+#rules{line-height:1.6;margin-bottom:.8em}
+#rules b{color:#ae314c}
+#players h3{font-size:1em;margin:.8em 0 .45em}
+#bots{display:grid;grid-template-columns:repeat(3,1fr);gap:.48em}
+#bots button{font-size:1em!important;display:flex;flex-direction:column;gap:.1em;padding:.4em .2em;margin:0;border:.15em solid var(--ink);box-shadow:0 .16em var(--ink);background:#ffe4b9}
+#bots button:nth-child(2){background:#cbefff}
+#bots button:nth-child(3){background:#e5d9ff}
+#bots small{margin:.12em 0 0;color:#86394b}
+#bots canvas{width:3.7em}
+#duo{width:96%;height:2.35em;margin:1.18em auto .7em;background:#ff8597;font-size:1.15em!important;-webkit-text-stroke:.05em}
+#players small{font-size:.89em}
+#champ{width:5em;margin:auto}
+#standings{white-space:pre-line;line-height:1.65;margin-bottom:1em}
+#match .simple{margin-top:.65em}
+.racing :is(#scores,nav,h1,.controls){display:none}
+#arena{position:absolute;inset:0;pointer-events:none;user-select:none;font-size:clamp(16px,min(4.9vw,3.2dvh),32px);-webkit-text-stroke:.04em}
+#arena button{pointer-events:auto;touch-action:none}
+#banner,#lanes,#pads{position:absolute;left:0;width:100%;display:flex;align-items:center}
+#banner{height:8dvh;top:0;justify-content:center;background:#fff7df;border-bottom:var(--s) solid var(--ink)}
+#banner strong{font-size:1.15em;letter-spacing:.05em}
+#raceTime{position:absolute;right:5vw;font-size:.92em}
+#pause{position:absolute;left:5vw;width:clamp(34px,5dvh,52px);height:clamp(30px,5dvh,52px);font-weight:bold;font-family:sans-serif}
+#lanes{justify-content:space-around;top:9dvh;height:8dvh}
+#lanes>div{display:flex;align-items:center;gap:.22em;justify-content:center;width:50%}
+#lanes b{font-size:1.72em;line-height:1;margin-left:.28em}
+#lanes canvas{width:1.95em}
+#lanes span{color:#a42241}
+#lanes div+div span{color:#1b508c}
+#pads{justify-content:space-around;bottom:max(3.1dvh,env(safe-area-inset-bottom));height:9.5dvh}
+#pads button{height:100%;max-height:3em;width:min(41vw,11em);gap:.45em;letter-spacing:.03em;background:#ff8497}
+#pads #pad1{background:#88d6fe}
+#pads.solo button{width:min(74vw,13em)}
+#signal{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);font-size:min(9vw,9dvh);color:#fff9ae;paint-order:stroke fill;-webkit-text-stroke:.17em var(--ink);text-shadow:0 .12em var(--ink);white-space:nowrap}
+@media(pointer:coarse){#pads kbd{display:none}}
+@media(max-width:680px),(max-aspect-ratio:4/5){
+ .controls{font-size:min(4.7vw,4dvh)}
+ .actions{gap:.66em}
+ .actions .main,#cafe,#versus{width:auto;min-height:44px;padding:0 .54em}
+ #cafe{gap:.22em}
+ #versus{gap:.22em}
+ #host{width:1.48em}
+ #match{padding:.7em .65em 1em}
+ #match h2{font-size:1.42em}
+ #pads{font-size:.93em}
+}
+@media(max-height:530px){
+ #banner{height:12dvh}
+ #pause{height:7.5dvh}
+ #lanes{top:13dvh;height:7.4dvh;font-size:14px}
+ #lanes canvas{width:1.6em}
+ #pads{height:10dvh;bottom:3dvh}
+ #match{font-size:14px;width:min(94vw,38em);padding:.58em 1em}
+ #match h2{font-size:1.35em}
+ #bots canvas{width:2.3em}
+ #bots button{display:grid;grid-template-columns:auto 1fr;line-height:1.12}
+ #bots canvas{grid-row:1/4}
+ #rules{line-height:1.35;margin-bottom:.3em}
+ #duo{margin:.75em auto .55em;height:2em}
+ #players h3{display:none}
+ #champ{width:3em}
+}
+#bots button:focus-visible{outline-offset:1px;outline-width:3px}
+@media(max-height:530px){
+ #players h3{display:block;margin:.3em 0;font-size:1em}
+}
+@media(min-width:760px) and (min-height:531px){
+ #menu{width:min(46em,94vw)}
+ #orders{grid-template-columns:1fr 1fr}
+ .order{grid-template-columns:3.2em 1fr auto}
+ #options{flex-wrap:wrap}
+}
+@media(max-width:759px) and (max-height:738px) and (min-height:521px){
+ #menu{padding:.5em .7em .7em}
+ #menu .subtitle,#menu .tip{display:none}
+ .order{padding:.1em .4em;grid-template-columns:2.75em 1fr auto}
+}

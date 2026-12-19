@@ -38,7 +38,16 @@ function tune(notes,d=.07,len=.12){
 $('audio').onclick=()=>{sound=!sound;save('sound',+sound);$('audio').setAttribute('aria-pressed',sound);tune([660,880])}
 let mode,clock=0,timer,phase,x,stack,particles,scroll,perfect,initialBest,missDir
 let wobble,amp,combo,perfects,pace,swayTime,maxCombo
-let fruitCount,saves,picked
+let fruitCount,saves,picked,saved,crashed,debris,bend
+// 揺れがこの値に達するとタワーが倒れる
+const limit=5
+const meter=$('meter')
+function gauge(){
+ const v=Math.min(1,wobble/limit)
+ meter.firstElementChild.style.width=v*100+'%'
+ meter.dataset.level=v>=.7?2:v>=.4?1:0
+ meter.setAttribute('aria-valuenow',Math.round(v*100))
+}
 const capacity=slots.length,fruitOffset=12,fruitRadius=5,rescueTime=1.12
 function refreshTray(){
  slots.forEach((el,i)=>el.classList.toggle('filled',i<fruitCount))
@@ -49,7 +58,8 @@ function refreshTray(){
 // 端に寄ったら、必ずタワーの内側に出す。
 function fruitSide(){
  const n=stack.length
- if(!n||fruitCount===capacity)return 0
+ // 金の実は3段に1回だけ。毎回拾って復活を繰り返す抜け道を防ぐ
+ if(n%3!==2||fruitCount===capacity)return 0
  const pos=stack[n-1]
  return Math.abs(pos)>16?-Math.sign(pos):(n%2?1:-1)
 }
@@ -65,7 +75,7 @@ function buzz(v){try{navigator.vibrate?.(v)}catch{}}
 function reset(){
  mode='move';phase=-.35;x=-14;timer=0;scroll=0;stack=[];particles=[];initialBest=best
  wobble=0;amp=0;combo=0;perfects=0;pace=1;swayTime=0;maxCombo=0
- fruitCount=0;saves=0;picked=false;refreshTray()
+ fruitCount=0;saves=0;picked=false;saved=false;crashed=false;debris=[];bend=0;refreshTray();gauge()
  $('count').textContent=0;document.body.classList.remove('playing')
 }
 reset()
@@ -75,7 +85,7 @@ function drop(){
 }
 function panel(end){
  copy('mascot',puds[end?(stack.length?1:3):0])
- $('heading').textContent=end?(stack.length>initialBest?'ベストこうしん！':'ゲームオーバー'):'あそびかた'
+ $('heading').textContent=end?(stack.length>initialBest?'ベストこうしん！':crashed?'くずれちゃった！':'ゲームオーバー'):'あそびかた'
  $('guide').hidden=end;$('result').hidden=!end
  $('final').textContent=stack.length
  $('record').textContent=stack.length?'ベスト　'+best+' 段':'お皿の真ん中をねらってね！'
@@ -104,7 +114,7 @@ function land(){
  if(Math.abs(dx)>(n?17:32)){
    missDir=Math.sign(dx)
    if(fruitCount===capacity){
-     fruitCount=0;saves++;combo=0;wobble=0
+     fruitCount=0;saves++;combo=0;wobble=0;gauge()
      mode='rescue';refreshTray();tune([330,440,659,880,1319],.088,.26);buzz([12,45,22]);return
    }
    mode='miss';tune([300,235,196,145],.095,.22);buzz(90);return
@@ -112,30 +122,57 @@ function land(){
  picked=onFruit()
  if(picked){fruitCount++;refreshTray()}
  perfect=Math.abs(dx)<=4
- if(perfect){x-=dx;combo++;maxCombo=Math.max(combo,maxCombo);perfects++;wobble=Math.max(0,wobble-1.2)}
- else{combo=0;wobble=Math.min(4,wobble+Math.abs(dx)/17*1.1)}
+ saved=false
+ // ずれるほど、高いほど揺れが増える。ぴったりは連続するほどよく効く
+ if(perfect){x-=dx;combo++;maxCombo=Math.max(combo,maxCombo);perfects++;wobble=Math.max(0,wobble-1-Math.min(combo-1,4)*.2)}
+ else{combo=0;wobble+=(Math.abs(dx)/(n?17:32))**1.5*1.6*(1+n/20)}
  stack.push(x-sway(n,n+1))
+ if(wobble>=limit){
+   if(fruitCount===capacity){fruitCount=0;saves++;saved=true;picked=false;wobble=limit*.5;refreshTray()}
+   else{
+     wobble=limit;gauge()
+     $('count').textContent=n+1
+     if(n+1>best){best=n+1;save('best',best);$('best').textContent=best}
+     collapse(Math.sign(dx)||1);return
+   }
+ }
+ gauge()
  buzz(perfect?[12,40,12]:10)
  $('count').textContent=n+1
  if(n+1>best){best=n+1;save('best',best);$('best').textContent=best}
  document.body.classList.add('playing')
  mode='land'
- if(picked)tune(fruitCount===capacity?[784,988,1175,1568]:[740,988,1175],.075,.19)
+ if(saved)tune([330,440,659,880,1319],.088,.26)
+ else if(picked)tune(fruitCount===capacity?[784,988,1175,1568]:[740,988,1175],.075,.19)
  else tune(perfect?[660,830,990,1320].map(f=>f*2**(Math.min(combo-1,7)/12)):[392,523+(n%6)*27],.063,.21)
  for(let i=0;i<(perfect?16:7);i++)particles.push({x:x+(Math.random()-.5)*32,vx:(Math.random()-.5)*105,y:-12,vy:-Math.random()*95-18,k:i%3,life:.48+Math.random()*.34})
 }
+function collapse(dir){
+ const n=stack.length,from=Math.max(0,n-10)
+ debris=[]
+ for(let i=from;i<n;i++){
+   const k=i-from+1
+   debris.push({i,x:stack[i]+sway(i,n),vx:dir*(6+k*8)+(Math.random()-.5)*14,vy:-(15+Math.random()*40),vr:dir*(.6+Math.random()*2)*(.5+k*.12)})
+ }
+ mode='crash';crashed=true;timer=0
+ tune([392,330,262,196,147,110],.11,.3);buzz([60,40,120])
+}
+function speed(n){return Math.min(6,1.15+Math.min(n,19)*.122+Math.max(0,n-19)*.03)}
 function spawn(n){
+ // 10段目からは動きに緩急がつく。プラスだと真ん中で速く、マイナスだと端で速い
+ bend=n<10?0:(Math.random()*.65-.4)*Math.min(1,.4+(n-10)/10)
+
  const side=n<5?(n%2?1:-1):Math.random()<.5?1:-1
  pace=n<5?1:.88+Math.random()*.3
  mode='move';phase=side*Math.PI/2;timer=0
  move(n,0)
 }
 function move(n,dt){
- phase+=dt*(1.15+Math.min(n*.122,2.35))*pace
+ phase+=dt*speed(n)*pace
  const center=stack.at(-1)||0
  const range=Math.min(W/P/2-24,n?57:52)
  const offset=Math.max(-range+33,Math.min(range-33,center*.55))
- x=offset+Math.sin(phase)*(range-Math.abs(offset))
+ x=offset+Math.sin(phase+bend*Math.sin(2*phase))*(range-Math.abs(offset))
 }
 function update(dt){
  clock+=dt;timer+=dt
@@ -143,7 +180,7 @@ function update(dt){
  // 落下中は狙いを固定。タップ時の点線と実際の着地点が一致する。
  if(mode!=='fall'){
    swayTime+=dt
-   amp+=(Math.min(8,wobble*2.2+Math.min(n,30)*.05)-amp)*Math.min(1,dt*3)
+   amp+=(Math.min(9,wobble*1.7+Math.min(n,30)*.03)-amp)*Math.min(1,dt*3)
  }
  if(mode==='move'){
    move(n,dt)
@@ -154,7 +191,7 @@ function update(dt){
    if(timer>(picked?.72:.53))spawn(n)
  }else if(mode==='rescue'){
    if(timer>=rescueTime){spawn(n);refreshTray()}
- }else if(mode==='miss'&&timer>.77){mode='end';panel(true)}
+ }else if(mode==='miss'&&timer>.77||mode==='crash'&&timer>1.35){mode='end';panel(true)}
  for(let q of particles){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=195*dt}
  particles=particles.filter(q=>q.life>0)
 }
@@ -194,7 +231,13 @@ function draw(){
    put(plate,center,floor+P)
    glitter(center-37*P,floor-4*P,P*.78);glitter(center+35*P,floor+3*P,P*.6,2)
  }
- for(let i=Math.max(0,n-10);i<n;i++){
+ for(const d of debris){
+   // 少しぐらついてから崩れ落ちる
+   const t=Math.max(0,timer-.28),shake=t?0:Math.sin(timer*55)*1.6*(d.i-debris[0].i+1)/debris.length
+   ctx.save();ctx.translate(center+(d.x+shake+d.vx*t)*P,floor-(d.i*gap+14)*P+(d.vy*t+290*t*t)*P);ctx.rotate(d.vr*t)
+   put(atLevel(d.i)[3],0,0);ctx.restore()
+ }
+ for(let i=crashed?n:Math.max(0,n-10);i<n;i++){
    const age=timer-(n-i-1)*.042
    let s=mode==='land'&&age>0?Math.sin(age*32)*Math.exp(-age*7)*.23:0
    const scared=amp>4.5&&i>n-4&&mode!=='land'
@@ -239,7 +282,7 @@ function draw(){
    put(goldFruit,rx,ry-34*P,P*.95)
    ctx.restore()
  }
- if(['move','fall','miss','end'].includes(mode)){
+ if(!crashed&&['move','fall','miss','end'].includes(mode)){
    ctx.save()
    if(mode==='miss'||mode==='end'){
     X+=missDir*timer*P*55;Y=dest+P*timer*(485*timer-75)
@@ -251,9 +294,9 @@ function draw(){
    ctx.restore()
  }
  for(let q of particles){put(q.k?shine:star,center+q.x*P,dest+P*(q.y+gap),P*Math.min(.73,q.life*3))}
- if(mode==='land'&&(perfect||picked)){
+ if(mode==='land'&&(perfect||picked||saved)){
    ctx.font='bold '+Math.round(P*7)+'px dot,monospace';ctx.textAlign='center';ctx.lineWidth=P*1.5;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.fillStyle='#fff675'
-   const msg=picked?(fruitCount===capacity?'おたすけ ON！':'金の実 +1'):(combo>1?'ぴったり x'+combo+'！':'ぴったり！')
+   const msg=saved?'セーフ！':picked?(fruitCount===capacity?'おたすけ ON！':'金の実 +1'):(combo>1?'ぴったり x'+combo+'！':'ぴったり！')
    const margin=ctx.measureText(msg).width/2+3*P
    const labelX=Math.max(margin,Math.min(W-margin,X))
    const y=dest-(15+timer*13)*P

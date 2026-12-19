@@ -11,6 +11,7 @@
 <section id="scores" class="box" aria-label="記録">
  <div><canvas id="mini"></canvas><strong id="count" aria-live="polite">0</strong>段</div>
  <div><canvas id="cup"></canvas>ベスト <b id="best">0</b>段</div>
+ <div>ゆれ<span id="meter" role="meter" aria-label="タワーの揺れ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span></div>
 </section>
 <div id="tray" aria-live="polite" aria-atomic="true">
  <div class="fruits" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
@@ -27,9 +28,9 @@
  <h2 id="heading"></h2>
  <div id="guide">
   タップかスペースキーで落とそう。<br>
-  真ん中に積むと「ぴったり！」<br>タワーの揺れが落ち着くよ。
+  真ん中に積むと「ぴったり！」<br>ずれるとタワーが揺れて、<br>ゆれゲージが満タンで崩れちゃう。<br>ぴったりで揺れが落ち着くよ。
   <p><canvas id="sample" aria-hidden="true"></canvas>金のさくらんぼ</p>
-  点線を金の実に合わせて落とそう。<br>3個集めると、落ちても羽が生えて<br>一度だけやり直せるよ！
+  3段に1回、端に浮かぶよ。<br>点線を金の実に合わせて落とそう。<br>3個集めると、落ちても崩れても<br>一度だけやり直せるよ！
  </div>
  <div id="result"><div><strong id="final"></strong>段</div><div id="record"></div>
  <p id="detail"><span id="accuracy"></span><br><span id="rescues"></span></p></div>

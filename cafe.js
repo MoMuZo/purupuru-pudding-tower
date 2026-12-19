@@ -15,9 +15,13 @@ const orders=[
   wish:'ぴったりを2回連続',thanks:'夜のプリンは格別だにゃ。'}
 ]
 let order=null,hat=-1,medals=[],delivered=false
-// 通常モードでは8段目から、10段ごとに4段ぶんの「空のゾーン」に入る。しかけは注文と同じ3種類
+// 通常モードでは8段積むと、10段ごとに4段ぶんの「空のゾーン」に入る。しかけは注文と同じ3種類
 const zones=['ice','dark','rush'],zoneNames={ice:'つるつる雲',dark:'まっくら雲',rush:'とっぷう'}
-function zoneAt(n){const k=n-8;return k>=0&&k%10<4?zones[Math.floor(k/10)%3]:null}
+const firstZone=8,zoneInterval=10,zoneLength=4
+function zoneAt(n){
+ const k=n-firstZone
+ return k>=0&&k%zoneInterval<zoneLength?zones[Math.floor(k/zoneInterval)%zones.length]:null
+}
 // n段積んだ状態で次に落とすプリンに付くしかけ
 const ruleAt=n=>order?order.rule:zoneAt(n)
 const menu=document.getElementById('menu')
@@ -27,6 +31,7 @@ const fulfilled=()=>order.value()>=order.need
 function initCafe(){
  medals=orders.map((_,i)=>Math.min(2,Math.max(0,parseInt(read('medal-'+i))||0)))
  const lastHat=parseInt(read('hat'))
+ if(read('hat')==='rainbow'&&hasRainbow())hat='rainbow'
  if(medals[lastHat]===2||(lastHat===orders.length&&allGold()))hat=lastHat
  copy('host',customers[0][0])
  $('cafe').onclick=openMenu
@@ -60,16 +65,14 @@ function renderMenu(){
    }
    $('orders').append(b)
  })
- $('showHats').hidden=!medals.includes(2)
+ $('showHats').hidden=!medals.includes(2)&&!hasRainbow()
  switchShelf(false)
  $('options').replaceChildren()
- for(let i=-1;i<orders.length+Number(allGold());i++){
-   const royal=i===orders.length
-   if(!royal&&i>=0&&medals[i]!==2)continue
+ function option(i,image,label){
    const b=document.createElement('button')
    const icon=document.createElement('canvas')
-   copy(icon,i===-1?topFruit:royal?crown:ears[i])
-   b.append(icon,i===-1?'通常':royal?'王冠':orders[i].name)
+   copy(icon,image)
+   b.append(icon,label)
    b.setAttribute('aria-pressed',i===hat)
    b.onclick=()=>{
      hat=i;save('hat',i)
@@ -78,6 +81,10 @@ function renderMenu(){
    }
    $('options').append(b)
  }
+ option(-1,topFruit,'通常')
+ if(hasRainbow())option('rainbow',rainbow,'虹の雲')
+ orders.forEach((o,i)=>{if(medals[i]===2)option(i,ears[i],o.name)})
+ if(allGold())option(orders.length,crown,'王冠')
 }
 function openMenu(){
  if(mode!=='move'||stack.length||order)return
@@ -121,7 +128,8 @@ function orderReceipt(){
  $('choose').textContent=gold?'タイトルにもどる':'注文を選び直す'
 }
 function drawHat(put,cx,base,k,scale=1){
- if(hat<0)put(topFruit,cx+2*k,base-(32-25*(1-scale))*k,k)
+ if(hat==='rainbow')put(rainbow,cx,base-34*k*scale,k*.89)
+ else if(hat<0)put(topFruit,cx+2*k,base-(32-25*(1-scale))*k,k)
  else put(hat===orders.length?crown:ears[hat],cx,base-31*k*scale,k*.91)
 }
 // 完成したタワー全体をお皿から見せる。左右のずれもプレイ中のまま。

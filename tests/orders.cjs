@@ -8,7 +8,7 @@ const {chromium}=require('playwright')
 const types={html:'text/html',woff:'font/woff',css:'text/css',js:'application/javascript'}
 const server=http.createServer((req,res)=>{
  const file=req.url.slice(1)
- if(!['art.js','duel.js','game.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
+ if(!['art.js','duel.js','training.js','game.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
    res.writeHead(404).end()
    return
  }
@@ -77,7 +77,7 @@ async function run(){
    // 通常モードは12段で終了せず、金の実で倒壊にも耐える。
    await check(()=>{
      reset()
-     // 通常モードの8〜11段目はつるつるゾーン。滑る分だけ手前に落とす。
+     // 通常モードの9〜12段目はつるつるゾーン。滑る分だけ手前に落とす。
      window.put=dx=>place(dx-slip())
      for(let j=0;j<9;j++)put(fruitSide()*12)
      window.zoneAtNine=[ruleAt(7),ruleAt(8),ruleAt(11),ruleAt(12),ruleAt(18),ruleAt(28),ruleAt(38)]
@@ -90,6 +90,37 @@ async function run(){
    assert.deepEqual(await check(()=>[stack.length,zoneNote,wobble<=1.5]),[12,'ゾーン突破！ ゆれ回復',true])
    await check(()=>{for(let j=0;j<29;j++)put(0)})
    assert.deepEqual(await check(()=>[stack.length,mode]),[41,'move'])
+   // 2周目のつるつる雲で失敗。出現条件を練習に引き継ぎ、最高段数を更新しない。
+   await check(()=>{
+     window.patterns=JSON.stringify(zonePatterns)
+     put(22)
+     $('trainHere').click()
+   })
+   await page.waitForFunction(()=>lesson?.start===38,null,{polling:20})
+   assert.deepEqual(await check(()=>[stack.length,wobble,fruitCount,JSON.stringify(lesson.patterns)===patterns]),[38,0,0,true])
+   await check(()=>{for(let j=0;j<4;j++)put(0)})
+   assert.deepEqual(await check(()=>[school.open,lesson.cleared,best,read('best'),read('practice-ice')]),[true,true,41,'41','4'])
+   // 同じパターンで速度だけ切り替え。練習の失敗は通常の結果画面に出さない。
+   await check(()=>{$('switchSpeed').click();window.p0=phase;update(.02);draw()})
+   assert.equal(await check(()=>Math.abs(phase-p0-.02*.7*speed(38)*pace)<1e-9),true)
+   assert.equal(await check(()=>JSON.stringify(lesson.patterns)===patterns),true)
+   await check(()=>{put(-9);put(21)})
+   assert.deepEqual(await check(()=>[lesson.drops.map(d=>d.grade),$('landings').childElementCount,dialog.open]),[['ok','miss'],2,false])
+   await check(()=>{$('otherZone').click();document.querySelector('.path.dark').click()})
+   await page.keyboard.press('Escape')
+   assert.equal(await check(()=>school.open),true)
+   await check(()=>{$('practiceAgain').click();for(let j=0;j<4;j++)put(0)})
+   assert.deepEqual(await check(()=>[lesson.slow,lesson.cleared,read('practice-dark')]),[true,true,null])
+   await check(()=>{$('switchSpeed').click();for(let j=0;j<4;j++)put(0)})
+   assert.equal(await check(()=>read('practice-dark')),'4')
+   // とっぷうで倒壊しても記録されない。通常速度で3種突破したら虹の雲を保存する。
+   await check(()=>{$('otherZone').click();document.querySelector('.path.rush').click();put(16);put(-16);update(1.5)})
+   assert.deepEqual(await check(()=>[crashed,lesson.cleared,read('practice-rush'),hasRainbow()]),[true,false,null,false])
+   await check(()=>{$('practiceAgain').click();for(let j=0;j<4;j++)put(0);$('leave').click()})
+   await page.reload()
+   assert.deepEqual(await check(()=>[hat,hasRainbow(),stack.length,best,medals]),['rainbow',true,0,41,[2,2,2,2,2,2]])
+   await check(()=>{openMenu();$('showHats').click();$('options').firstChild.click();$('options').children[1].click();menu.close();draw()})
+   assert.equal(await check(()=>hat),'rainbow')
    // 左右とも同じフレームに着地したら、レーンの更新順で勝敗を決めない。
    await check(()=>{reset();$('versus').click();$('duo').click();raceInput(0)})
    assert.equal(await check(()=>duel.lanes[0].state),'swing')
@@ -179,7 +210,7 @@ async function run(){
      return [duel.help,...duel.lanes.map(hasCream)]
    }),[-1,false,false])
    assert.deepEqual(errors,[])
-   console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード、CPU・ふたり対戦、ホイップ、おじゃま解除 OK')
+   console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード、空の教室、CPU・ふたり対戦、ホイップ、おじゃま解除 OK')
  }finally{
    server.close()
    await browser.close()

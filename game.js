@@ -52,7 +52,7 @@ const capacity=slots.length,fruitOffset=12,fruitRadius=5,rescueTime=1.12
 function refreshTray(){
  slots.forEach((el,i)=>el.classList.toggle('filled',i<fruitCount))
  $('tray').classList.toggle('ready',fruitCount===capacity||mode==='rescue')
- $('reward').textContent=mode==='rescue'?'セーフ！':fruitCount===capacity?'おたすけ ON':fruitCount?'あと'+(capacity-fruitCount)+'個！':'3個で復活！'
+ $('reward').textContent=lesson?'金の実 '+fruitCount+'個':mode==='rescue'?'セーフ！':fruitCount===capacity?'おたすけ ON':fruitCount?'あと'+(capacity-fruitCount)+'個！':'3個で復活！'
  $('tray').setAttribute('aria-label','金の実 '+fruitCount+'個。'+$('reward').textContent)
 }
 // 端に寄ったら、必ずタワーの内側に出す。
@@ -79,6 +79,9 @@ function onFruit(){
 }
 function buzz(v){try{navigator.vibrate?.(v)}catch{}}
 function reset(nextOrder=null){
+ lesson=null;zonePatterns=[]
+ $('lessonBar').hidden=true
+ $('help').setAttribute('aria-label','あそびかた')
  order=nextOrder;delivered=false
  remain=order?.time||0;ticking=false;timeUp=false;slide=0;slid=0
  zoneNote='';noteTime=0;zoneSeen=-1
@@ -92,13 +95,18 @@ function reset(nextOrder=null){
 }
 initCafe()
 initDuel()
+initTraining()
 reset()
 function drop(){
- if(duel||match.open||mode!=='move'||dialog.open||menu.open)return
+ if(duel||match.open||school.open||mode!=='move'||dialog.open||menu.open)return
  slide=slip();ticking=true
  mode='fall';timer=0;tune([620,420,300],.043)
 }
 function panel(end){
+ if(lesson){reviewLesson(end);return}
+ const failed=end&&!order?stack.length-Number(crashed):-1
+ $('trainHere').hidden=!zoneAt(failed)
+ if(zoneAt(failed))$('trainHere').textContent=zoneNames[zoneAt(failed)]+'を練習する'
  copy('mascot',puds[end?(stack.length?1:3):0])
  $('heading').textContent=end?(stack.length>initialBest?'ベストこうしん！':crashed?'くずれちゃった！':'ゲームオーバー'):'あそびかた'
  $('guide').hidden=end;$('result').hidden=!end
@@ -130,7 +138,10 @@ $('help').onclick=()=>{if(mode!=='serve')panel(false)}
 $('resume').onclick=()=>dialog.close(order&&delivered&&fulfilled()?'menu':'resume')
 dialog.onclose=()=>{
  const end=mode==='end',action=dialog.returnValue
- if(end||action==='menu')reset(action==='resume'?order:null)
+ if(action==='practice'){
+   const failed=stack.length-Number(crashed)
+   startLesson(failed-(failed-firstZone)%zoneInterval,false,zonePatterns)
+ }else if(end||action==='menu')reset(action==='resume'?order:null)
  document.activeElement.blur()
  if(action==='menu')openMenu()
 }
@@ -141,10 +152,11 @@ canvas.onpointerdown=e=>{
 }
 $('drop').onclick=drop
 window.onkeydown=e=>{
- if(match.open)return
+ if(match.open||school.open)return
+ if(lesson&&e.code==='Escape'){e.preventDefault();panel(false);return}
  if(duel){raceKey(e);return}
  if(dialog.open||menu.open||!['Space','Enter'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return
- if(e.target.closest('nav,#cafe,#versus')&&e.target.matches(':focus-visible'))return
+ if(e.target.closest('nav,#cafe,#versus,#learn')&&e.target.matches(':focus-visible'))return
  e.preventDefault();if(!e.repeat)drop()
 }
 const gap=25
@@ -154,6 +166,7 @@ function sway(i,n){return amp*Math.sin(swayTime*2.3)*Math.max(0,1-(n-1-i)/8)*Mat
 function land(){
  x+=slide;slid=slide;slide=0
  const n=stack.length,dx=x-target()
+ if(lesson)recordDrop(dx)
  if(Math.abs(dx)>(n?17:32)){
    missDir=Math.sign(dx)
    if(fruitCount===capacity){
@@ -170,20 +183,18 @@ function land(){
  if(perfect){x-=dx;combo++;maxCombo=Math.max(combo,maxCombo);perfects++;wobble=Math.max(0,wobble-1-Math.min(combo-1,4)*.2)}
  else{combo=0;wobble+=(Math.abs(dx)/(n?17:32))**1.5*1.6*(1+n/20)}
  stack.push(x-sway(n,n+1))
+ $('count').textContent=n+1
+ if(!lesson&&n+1>best){best=n+1;save('best',best);$('best').textContent=best}
  updateTicket()
  if(wobble>=limit){
    if(fruitCount===capacity){fruitCount=0;saves++;saved=true;picked=false;wobble=limit*.5;refreshTray()}
    else{
      wobble=limit;gauge()
-     $('count').textContent=n+1
-     if(n+1>best){best=n+1;save('best',best);$('best').textContent=best}
      collapse(Math.sign(dx)||1);return
    }
  }
  gauge()
  buzz(perfect?[12,40,12]:10)
- $('count').textContent=n+1
- if(n+1>best){best=n+1;save('best',best);$('best').textContent=best}
  document.body.classList.add('playing')
  mode='land'
  if(saved)tune([330,440,659,880,1319],.088,.26)
@@ -203,11 +214,18 @@ function collapse(dir){
 }
 function speed(n){return Math.min(6,1.15+Math.min(n,19)*.122+Math.max(0,n-19)*.03)}
 function spawn(n){
+ // 練習の再挑戦では、同じ段で同じ動きが出る。演出用の乱数には影響しない。
+ let pattern=lesson?.patterns[n-lesson.start]
+ if(!lesson&&!order&&zoneAt(n)){
+   const idx=(n-firstZone)%zoneInterval
+   if(!idx)zonePatterns=[]
+   pattern=zonePatterns[idx]={curve:Math.random(),side:Math.random(),pace:Math.random()}
+ }
  // 10段目からは動きに緩急がつく。プラスだと真ん中で速く、マイナスだと端で速い
- bend=n<10?0:(Math.random()*.65-.4)*Math.min(1,.4+(n-10)/10)
+ bend=n<10?0:((pattern?.curve??Math.random())*.65-.4)*Math.min(1,.4+(n-10)/10)
 
  // ゾーンの出入りを知らせる。ぬけたら揺れが回復する
- if(!order&&n!==zoneSeen){
+ if(!order&&!lesson&&n!==zoneSeen){
    zoneSeen=n
    const now=zoneAt(n),was=zoneAt(n-1)
    if(now&&now!==was){zoneNote=zoneNames[now]+'ゾーン！';noteTime=2;tune([523,494,440],.09,.16)}
@@ -216,8 +234,9 @@ function spawn(n){
      zoneNote='ゾーン突破！ ゆれ回復';noteTime=2;tune([659,784,1047,1319],.07,.18)
    }
  }
- const side=n<5?(n%2?1:-1):Math.random()<.5?1:-1
- pace=n<5?1:.88+Math.random()*.3
+ const side=n<5?(n%2?1:-1):(pattern?.side??Math.random())<.5?1:-1
+ pace=n<5?1:.88+(pattern?.pace??Math.random())*.3
+ dirX=-side
  mode='move';phase=side*Math.PI/2;timer=0
  move(n,0)
 }
@@ -231,6 +250,7 @@ function move(n,dt){
  if(dt&&x!==before)dirX=Math.sign(x-before)
 }
 function update(dt){
+ if(lesson?.slow&&mode==='move')dt*=.7
  clock+=dt;timer+=dt;noteTime=Math.max(0,noteTime-dt)
  let n=stack.length
  // 落下中は狙いを固定。タップ時の点線と実際の着地点が一致する。
@@ -255,6 +275,7 @@ function update(dt){
    scroll=height(n-1)+(height(n)-height(n-1))*t*t*(3-2*t)
    if(timer>(picked?.72:.53)){
      if(order&&n===order.goal)deliver()
+     else if(lesson&&n===lesson.start+zoneLength){mode='end';panel(true)}
      else spawn(n)
    }
  }else if(mode==='serve'){
@@ -355,7 +376,7 @@ function draw(){
    put(goldFruit,rx,ry-34*P,P*.95)
    ctx.restore()
  }
- if(!crashed&&['move','fall','miss','end'].includes(mode)){
+ if(!crashed&&!lesson?.cleared&&['move','fall','miss','end'].includes(mode)){
    ctx.save()
    if(mode==='miss'||(mode==='end'&&!timeUp)){
     X+=missDir*timer*P*55;Y=dest+P*timer*(485*timer-75)
@@ -385,6 +406,7 @@ function draw(){
    glow(center+(n?stack[n-1]+sway(n-1,n):0)*P,dest+10*P,lit?24:40,lit?.3:.95)
    ctx.drawImage(shade,0,0,w*cell,h*cell)
  }
+ if(lesson?.slow&&mode==='move')drawGuide(center,dest)
  const banner=order&&!n&&mode==='move'?order.intro:noteTime&&mode==='move'?zoneNote:''
  if(banner){
    ctx.font='bold '+Math.round(P*7)+'px dot,monospace';ctx.textAlign='center';ctx.lineWidth=P*1.5;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.fillStyle='#fff675'
@@ -404,7 +426,7 @@ function draw(){
 }
 let last=0
 function frame(now){
- if(!dialog.open&&!menu.open&&!match.open&&!document.hidden){
+ if(!dialog.open&&!menu.open&&!match.open&&!school.open&&!document.hidden){
    const dt=Math.min(.05,(now-last)/1000)
    if(duel)updateRace(dt)
    else update(dt)

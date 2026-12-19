@@ -349,3 +349,43 @@ const whip=rim(sprite(51,20,({oval,r,band})=>{
  r(17,12,8,2,'white')
  r(22,13,5,2,'white')
 }),ink)
+
+// 空の教室の雲。氷の粒、三日月、風のしっぽ。
+function cloudBadge(kind){
+ return rim(sprite(45,33,({r,oval,line,put})=>{
+   const night=kind==='dark',wind=kind==='rush'
+   const light=night?'#a398df':wind?'#fff6cf':'#f4ffff'
+   const edge=night?'#68599e':wind?'#ffb187':'#72c4ef'
+   if(night){
+     oval(32,8,7,7,'#ffdb56')
+     oval(29,6,6,6,'#514784')
+     r(29,3,1,5,milk);r(27,5,5,1,milk)
+   }
+   for(const [x,y,w,h] of [[10,19,8,7],[20,14,10,10],[31,19,9,7],[21,21,14,6]])oval(x,y,w,h,edge)
+   for(const [x,y,w,h] of [[10,18,8,5],[20,13,10,9],[31,18,9,5],[21,19,13,5]])oval(x,y,w,h,light)
+   r(15,8,5,2,milk);r(13,10,2,2,milk)
+   const face=night?'#3f2855':ink
+   r(14,15,2,4,face);r(25,15,2,4,face)
+   r(10,19,4,2,pink);r(27,19,4,2,pink)
+   r(19,20,3,1,face);r(18,19,1,1,face);r(22,19,1,1,face)
+   if(wind){
+     r(28,23,15,2,'#fffbed');r(17,27,20,2,'#fffbed');r(37,20,6,2,'#fffbed')
+   }else if(night)put(shine,0,0)
+   else for(const x of [10,20,30]){r(x,26,2,6,'#7ce6ff');r(x-2,28,6,2,'#7ce6ff')}
+ }),ink)
+}
+
+// 3つのゾーンを突破したごほうび。両端の雲に小さな虹をかける。
+const rainbow=rim(sprite(39,19,({r,oval,c})=>{
+ const colors=['#ff7180','#ffb148','#fff371','#71e5b5','#71c7ff','#cb9fff']
+ colors.forEach((col,i)=>oval(19,15,15-i*2,15-i*2,col))
+ c.globalCompositeOperation='destination-out'
+ oval(19,15,4,4,milk);r(0,16,39,3,milk)
+ c.globalCompositeOperation='source-over'
+ for(const x of [7,31]){
+   oval(x,15,7,3,'#8dc4ed');oval(x,12,4,4,'#c4eeff')
+   oval(x,14,7,2,milk);oval(x-1,12,4,3,milk)
+   r(x-3,13,1,2,ink);r(x+2,13,1,2,ink)
+ }
+ r(12,4,1,4,milk);r(11,5,3,1,milk)
+}),ink)

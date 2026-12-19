@@ -287,3 +287,89 @@ dialog button{font-size:1.4em!important;margin:auto}
  #whipIcon{width:2.5em}
  #whipRule{gap:0}
 }
+
+/* 空の教室 */
+.foot{display:flex;align-items:center;justify-content:center;gap:1.1em;margin-top:.9em;font-size:clamp(14px,.56em,21px)}
+.foot .hint,.foot .touch{font-size:.94em;margin:0}
+#learn{background:#ccf5ff;gap:.4em;padding:.25em .85em;min-height:34px;-webkit-text-stroke:.04em}
+#cloud{width:1.8em}
+#school{max-height:92dvh;width:25em;padding:1.1em;overflow:auto;font-size:clamp(14px,min(4vw,2.25dvh),20px)}
+#school h2{margin:.1em auto .45em}
+#school .simple{margin-top:.7em}
+#paths{display:grid;gap:.7em;margin:1em 0}
+.path{display:grid;grid-template-columns:3.3em 1fr auto;gap:.38em;padding:.62em .5em;font-size:1em!important;width:100%;line-height:1.45;text-align:left;border:.16em solid var(--ink);box-shadow:0 .18em var(--ink)}
+.path:focus-visible{outline-offset:2px;outline-width:3px}
+.path.ice{background:#cbf0ff}
+.path.dark{background:#e4dbff}
+.path.rush{background:#ffe3b7}
+.path b{font-size:1.15em}
+.path small{display:block;font-size:.9em}
+.path em{background:var(--ink);color:#fff8df;font-style:normal;padding:.25em .45em;font-size:.86em}
+.path canvas,#lessonBar canvas{width:100%}
+#speedChoice{background:#ffedc9;display:flex;align-items:center;justify-content:center;gap:.45em;padding:.6em;margin-bottom:.65em;cursor:pointer}
+#slow{accent-color:#9e3350;width:1.4em;height:1.4em;margin:0}
+#school small{line-height:1.55}
+#lessonBar{position:absolute;bottom:max(4dvh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:3em auto auto;gap:.68em;align-items:center;padding:.35em .85em;white-space:nowrap;font-size:clamp(14px,min(4vw,2.4dvh),24px);pointer-events:none}
+#lessonSpeed{background:#b8eeff;border:2px solid;padding:.24em .32em}
+#marks{display:flex;gap:.25em;margin-top:.28em}
+#marks i{flex:1;height:.55em;border:1px solid var(--ink);background:#e8d7ba}
+#marks i.perfect{background:#5de59e}
+#marks i.ok{background:#75c5ff}
+#marks i.miss{background:#ff576a}
+#landings{display:grid;gap:.55em;margin:.86em 0 .3em;padding:.5em;background:#ffedcd}
+#landings:empty{display:none}
+.trace{display:grid;grid-template-columns:3em 1fr 4.8em;gap:.42em;align-items:center}
+.trace>div{height:1.14em;position:relative;border:2px solid var(--ink);background:linear-gradient(to right,#ffd0c6 16%,#a1daff 16% 42%,#66ebad 42% 58%,#a1daff 58% 84%,#ffd0c6 84%)}
+.trace i{position:absolute;top:50%;transform:translate(-50%,-50%);height:1.4em;width:.55em;background:white;border:2px solid var(--ink)}
+.trace b{font-size:.95em}
+.trace.perfect b{color:#156447}
+.trace.miss b{color:#af1d3c}
+#advice{margin:.78em auto 1.1em}
+#practiceAgain{margin-bottom:1em}
+@media(max-width:410px){
+ #school{padding:.86em .7em}
+ .path{grid-template-columns:2.8em 1fr auto;padding:.45em .32em}
+ .path small{font-size:.87em}
+ .path em{font-size:.8em}
+ .foot{gap:.78em}
+}
+@media(max-height:655px){
+ #school{padding:.6em .8em;font-size:14px}
+ #school h2{font-size:1.38em}
+ .foot{margin-top:.75em}
+}
+@media(max-height:530px){
+ .controls{left:0;width:100%;transform:none;display:flex;align-items:center;justify-content:center;gap:.8em}
+ .foot{position:static;transform:none;margin:0}
+ #lessonBar{bottom:3dvh;font-size:13px;padding:.22em .55em}
+ #school{width:38em}
+ #paths{grid-template-columns:repeat(3,1fr);gap:.55em;margin:.52em 0}
+ .path{grid-template-columns:1fr;justify-items:center;text-align:center;gap:.15em;padding:.3em;font-size:.95em!important}
+ .path b{display:block}
+ .path canvas{width:2.9em}
+ .path small,#key{display:none}
+ #speedChoice{padding:.35em;margin-bottom:.3em}
+ #courses small br{display:none}
+ #school .simple{margin-top:.3em}
+ #review #landings{margin:.32em auto;gap:.22em;max-width:23em}
+ #advice{margin:.48em auto .68em}
+ #practiceAgain{margin-bottom:.5em;font-size:1.16em!important}
+ #switchSpeed,#otherZone{display:inline-flex;margin:0 .75em}
+}
+@media(max-height:530px) and (max-width:550px){
+ .controls{font-size:min(4.55vw,5.1dvh);gap:.56em}
+ #cloud{display:none}
+ #learn{padding:.2em .36em;font-size:.9em}
+}
+.gift{display:flex;align-items:center;gap:.7em;margin:0 .45em;text-align:left}
+#skyGift{width:3.45em}
+@media(max-height:365px) and (min-width:491px){
+ #school{padding:.38em .65em}
+ #school h2{font-size:1.25em;margin:.1em 0 .18em}
+ #school .simple{margin-top:.15em}
+ #school #practiceAgain{margin-bottom:.25em}
+ #school #advice{margin:.2em 0 .58em}
+ #school #landings{padding:.3em}
+ #skyGift{width:2.4em}
+ .gift{justify-content:center}
+}

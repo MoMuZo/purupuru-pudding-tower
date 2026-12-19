@@ -24,7 +24,7 @@
 <div class="controls"><div class="actions"><button id="drop" class="box main"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v10h6v3h-3v3h-3v3H9v-3H6v-3H3v-3h6z"/></svg>おとす！</button>
 <button id="cafe" class="box"><canvas id="host"></canvas>注文モード</button>
 <button id="versus" class="box"><span>VS</span>対戦</button></div>
-<div class="hint"><kbd>SPACE</kbd> キーでもOK</div><div class="touch">画面のどこでもタップ</div></div>
+<div class="foot"><button id="learn" class="box"><canvas id="cloud"></canvas>空の教室</button><div class="hint"><kbd>SPACE</kbd> キーでもOK</div><div class="touch">画面のどこでもタップ</div></div></div>
 <section id="ticket" class="box" aria-live="polite" hidden>
  <canvas id="guest"></canvas>
  <div><b id="guestName"></b><span id="goal"></span>
@@ -94,7 +94,7 @@
   <p><canvas id="sample" aria-hidden="true"></canvas>金のさくらんぼ</p>
   3段に1回、端に浮かぶよ。<br>点線を金の実に合わせて落とそう。<br>3個集めると、落ちても崩れても<br>一度だけやり直せるよ！
   <p>空のゾーン</p>
-  8段目から、ときどきゾーンに入るよ。<br>すべる、暗い、速いの3種類。<br>ぬけると揺れが回復！
+  8段積むと、ゾーンに入るよ。<br>すべる、暗い、速いの3種類。<br>ぬけると揺れが回復！
  </div>
  <div id="result"><div><strong id="final"></strong>段</div><div id="record"></div>
  <p id="detail"><span id="accuracy"></span><br><span id="rescues"></span></p></div>
@@ -105,8 +105,32 @@
  </section>
  <button id="resume" class="box main"></button>
  <button id="choose" class="simple" hidden>注文を選び直す</button>
+ <button id="trainHere" class="simple" hidden></button>
  <button id="share" class="simple" hidden>結果をシェア</button>
 </dialog>
+<div id="lessonBar" class="box" aria-live="polite" hidden>
+ <canvas id="lessonIcon"></canvas><div><b id="lessonName"></b><div id="marks"></div></div>
+ <span id="lessonSpeed"></span>
+</div>
+<dialog id="school" class="box" aria-labelledby="schoolTitle">
+ <h2 id="schoolTitle">空の教室</h2>
+ <section id="courses">
+  <div>好きなゾーンを4段だけ練習しよう！</div>
+  <div id="paths"></div>
+  <label id="speedChoice"><input type="checkbox" id="slow">ゆっくり練習（速さ70％）</label>
+  <div class="gift"><canvas id="skyGift"></canvas><small id="giftInfo"></small></div>
+ </section>
+ <section id="review" hidden>
+  <div id="className"></div>
+  <div id="landings"></div>
+  <small id="key">緑はぴったり　水色は積める範囲</small>
+  <p id="advice"></p>
+  <button id="practiceAgain" class="box main"></button>
+  <button id="switchSpeed" class="simple"></button>
+  <button id="otherZone" class="simple">ゾーンを選び直す</button>
+ </section>
+ <button class="simple" id="leave">タイトルにもどる</button>
+</dialog>
 </main>
-<script src="art.js"></script><script src="cafe.js"></script><script src="duel.js"></script><script src="game.js"></script>
+<script src="art.js"></script><script src="cafe.js"></script><script src="duel.js"></script><script src="training.js"></script><script src="game.js"></script>
 </html>

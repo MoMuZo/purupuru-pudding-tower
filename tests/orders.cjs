@@ -8,7 +8,7 @@ const {chromium}=require('playwright')
 const types={html:'text/html',woff:'font/woff',css:'text/css',js:'application/javascript'}
 const server=http.createServer((req,res)=>{
  const file=req.url.slice(1)
- if(!['art.js','duel.js','training.js','game.js','music.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
+ if(!['art.js','duel.js','training.js','game.js','music.js','live.js','cafe.js','index.html','game.css','dot.woff'].includes(file)){
    res.writeHead(404).end()
    return
  }
@@ -230,8 +230,42 @@ async function run(){
    assert.deepEqual(await check(()=>played),[])
    await check(()=>{place(0);for(let i=0;i<60;i++)musicTick(1/60)})
    assert.deepEqual(await check(()=>[played.length,played[0],played.at(-1)]),[4,[0,105],[3,105]])
+   // プリンライブは曲の時計で判定する。消音でも先頭と末尾の判定、途中停止、再開が同じ。
+   await page.reload()
+   await page.click('#gigButton')
+   await page.click('#listen')
+   assert.equal(await check(()=>!!demo),true)
+   await page.selectOption('#mix',{index:4})
+   await page.click('#gigSound')
+   await page.click('#gigSound')
+   assert.deepEqual(await check(()=>[demo,$('listen').disabled,sound]),[null,true,false])
+   await check(()=>{window.ms=10000;performance.now=()=>ms})
+   await page.click('#tracks button:first-child')
+   await check(()=>{
+     window.goToStep=(step,offset=0)=>{ms=1000*(gig.origin+step*gig.unit+offset);advanceGig();draw()}
+     goToStep(0,-.07)
+   })
+   await page.keyboard.press('Space')
+   await page.keyboard.press('Space')
+   await check(()=>{goToStep(4,.14);tapGig();goToStep(8,.21);pauseGig()})
+   assert.deepEqual(await check(()=>[gig.grades,gig.points,gig.max]),[['perfect','good','miss'],160,2])
+   await check(()=>{ms+=15000;$('gigAgain').click();ms+=200;advanceGig();tapGig()})
+   assert.equal(await check(()=>gig.grades.length),3)
+   await check(()=>{ms+=810;advanceGig();goToStep(12);tapGig();goToStep(65)})
+   assert.deepEqual(await check(()=>[gig.hits,gig.grades.length,read('gig-104'),concert.open]),[3,16,'260',true])
+   await check(()=>{$('gigAgain').click();goToStep(65)})
+   assert.equal(await check(()=>read('gig-104')),'260')
+   await page.click('#pickTrack')
+   await page.click('#tracks button:last-child')
+   await check(()=>{
+     for(const step of gig.track.chart){goToStep(step);tapGig()}
+     goToStep(65)
+   })
+   assert.deepEqual(await check(()=>[gig.points,gig.max,gig.perfect,read('gig-132'),best]),[2400,24,24,'2400',41])
+   await page.click('#exitGig')
+   assert.deepEqual(await check(()=>[gig,mode,stack.length,school.open,concert.open]),[null,'move',0,false,false])
    assert.deepEqual(errors,[])
-   console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード、空の教室、CPU・ふたり対戦、ホイップ、おじゃま解除 OK')
+   console.log('注文、メダル、かざりの保存、倒壊、復活、通常モード、空の教室、CPU・ふたり対戦、ホイップ、おじゃま解除、試聴、プリンライブ OK')
  }finally{
    server.close()
    await browser.close()

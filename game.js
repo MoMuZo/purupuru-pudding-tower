@@ -96,9 +96,10 @@ function reset(nextOrder=null){
 initCafe()
 initDuel()
 initTraining()
+initLive()
 reset()
 function drop(){
- if(duel||match.open||school.open||mode!=='move'||dialog.open||menu.open)return
+ if(gig||concert.open||duel||match.open||school.open||mode!=='move'||dialog.open||menu.open)return
  slide=slip();ticking=true
  mode='fall';timer=0;tune([620,420,300],.043)
 }
@@ -134,7 +135,7 @@ $('share').onclick=async()=>{
    else{await navigator.clipboard.writeText(text+(url?'\n'+url:''));$('share').textContent='コピーしたよ！'}
  }catch{}
 }
-$('help').onclick=()=>{if(mode!=='serve')panel(false)}
+$('help').onclick=()=>{if(gig)pauseGig();else if(mode!=='serve')panel(false)}
 $('resume').onclick=()=>dialog.close(order&&delivered&&fulfilled()?'menu':'resume')
 dialog.onclose=()=>{
  const end=mode==='end',action=dialog.returnValue
@@ -147,16 +148,24 @@ dialog.onclose=()=>{
 }
 canvas.onpointerdown=e=>{
  if(e.button!==0)return
- if(duel)raceInput(duel.bot||e.clientX<canvas.clientWidth/2?0:1)
+ if(gig)tapGig()
+ else if(duel)raceInput(duel.bot||e.clientX<canvas.clientWidth/2?0:1)
  else drop()
 }
 $('drop').onclick=drop
 window.onkeydown=e=>{
- if(match.open||school.open)return
+ if(match.open||school.open||concert.open)return
+ if(gig){
+   if(e.code==='Escape'){e.preventDefault();pauseGig()}
+   if(['Space','Enter'].includes(e.code)&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!(e.target.closest('nav')&&e.target.matches(':focus-visible'))){
+     e.preventDefault();if(!e.repeat)tapGig()
+   }
+   return
+ }
  if(lesson&&e.code==='Escape'){e.preventDefault();panel(false);return}
  if(duel){raceKey(e);return}
  if(dialog.open||menu.open||!['Space','Enter'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return
- if(e.target.closest('nav,#cafe,#versus,#learn')&&e.target.matches(':focus-visible'))return
+ if(e.target.closest('nav,#cafe,#versus,#learn,#gigButton')&&e.target.matches(':focus-visible'))return
  e.preventDefault();if(!e.repeat)drop()
 }
 const gap=25
@@ -287,6 +296,7 @@ function update(dt){
  particles=particles.filter(q=>q.life>0)
 }
 function draw(){
+ if(gig){drawGig();return}
  if(duel){drawRace();return}
  const center=W/2, floor=.733*H+scroll*P, n=stack.length
  const dest=floor-n*gap*P, start=(n||order ? (portrait&&H/dpr<655 ? .35 : .312) : portrait ? .48 : .445)*H
@@ -426,12 +436,13 @@ function draw(){
 }
 let last=0
 function frame(now){
- if(!dialog.open&&!menu.open&&!match.open&&!school.open&&!document.hidden){
+ if(!dialog.open&&!menu.open&&!match.open&&!school.open&&!concert.open&&!document.hidden){
    const dt=Math.min(.05,(now-last)/1000)
-   if(duel)updateRace(dt)
+   if(gig)advanceGig()
+   else if(duel)updateRace(dt)
    else update(dt)
    // music.js の読み込みが遅れても、描画ループは止めない
-   if(typeof musicTick==='function')musicTick(dt)
+   if(!gig&&typeof musicTick==='function')musicTick(dt)
    draw()
  }
  last=now;requestAnimationFrame(frame)

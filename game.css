@@ -377,3 +377,67 @@ dialog button{font-size:1.4em!important;margin:auto}
 /* 音楽が流れる設定のときは、音のボタンに音符を添える */
 #audio{position:relative}
 #audio[data-music='1']::after{content:'♪';position:absolute;right:.18em;top:.02em;font-size:.95em;line-height:1;color:#ff596e;-webkit-text-stroke:.03em}
+
+/* プリンライブ */
+#gigButton{gap:.4em;padding:.25em .85em;min-height:34px;background:#ffd3e5;-webkit-text-stroke:.04em}
+#mic{width:1.45em}
+.foot .hint,.foot .touch{display:none}
+#concert{width:25em;padding:1.15em;max-height:91dvh;overflow:auto}
+#poster{width:4em;margin:auto}
+#concert h2{margin:.25em auto .45em}
+#setList{line-height:1.6}
+#tracks{display:flex;gap:.7em;margin:1em auto}
+#tracks button{width:50%;flex-direction:column;gap:.22em;font-size:1em!important;padding:.7em .1em;background:#bcf5ee;border:.17em solid;box-shadow:0 .18em var(--ink)}
+#tracks button+button{background:#ffccdf}
+#tracks b{font-size:1.3em}
+#tracks small{font-size:.88em}
+#concert button:focus-visible{outline-offset:2px;outline-width:3px}
+#concert .simple{margin-top:.65em}
+#gigStats{white-space:pre-line;line-height:1.7;margin-top:.5em}
+#gigTotal{font-size:1.12em;color:#a12a47}
+#gigNotes{display:grid;grid-template-columns:repeat(8,1fr);gap:.23em;width:82%;margin:.75em auto 1.2em}
+#gigNotes i{height:.72em;background:#efbfca;border:1px solid var(--ink)}
+#gigNotes .perfect{background:#ffce49}
+#gigNotes .good{background:#64dcca}
+.inGig :is(#scores,h1,.controls){display:none}
+.inGig #help svg{display:none}
+.inGig #help::after{content:'Ⅱ';font:bold 1.3em sans-serif}
+#gigHud{position:absolute;inset:0;pointer-events:none;font-size:clamp(15px,min(4.7vw,3.1dvh),30px)}
+#gigScore{position:absolute;top:max(var(--pad),env(safe-area-inset-top));left:var(--pad);padding:.4em .72em;display:flex;gap:.65em;align-items:center;-webkit-text-stroke:.04em}
+#gigScore b{font-size:1.25em;color:#af2646}
+#beatHelp{position:absolute;bottom:max(5dvh,env(safe-area-inset-bottom));width:100%;text-align:center;color:#fff6db;font-size:.97em}
+#songProgress{position:absolute;bottom:2dvh;width:84%;left:8%;height:.42em;background:#694884}
+#songProgress>div{background:#80f9e2;height:100%;width:0}
+@media(max-height:530px){
+ #poster{display:none}
+ #concert{padding:.5em 1em}
+ #tracks{margin:.5em auto}
+ #tracks button{padding:.25em}
+ #concert h2{font-size:1.35em;margin:.1em auto .3em}
+ #concert .simple{margin-top:.4em}
+ #beatHelp{bottom:4.5dvh;font-size:13px}
+ #gigScore{padding:.25em .5em;font-size:13px}
+ #gigButton,#learn{padding:.18em .5em}
+ .foot{gap:.65em}
+}
+@media(max-height:530px) and (max-width:980px){
+ .controls{font-size:min(3.15vw,5.2dvh)}
+ #mic,#cloud{display:none}
+ .foot{font-size:clamp(12px,2.7vw,15px)}
+}
+#sampler{display:flex;align-items:center;justify-content:center;gap:.6em;padding:.55em .25em;background:#ffedc8}
+#mix,#listen{font:inherit;font-size:1em!important;color:inherit;border:2px solid var(--ink);background:#fffdf4;border-radius:0;padding:.35em;margin:0}
+#listen{background:#ffe274;padding:.22em .72em}
+#listen:disabled{color:#806752;background:#ebddc9;cursor:default}
+@media(max-height:530px){
+ #sampler{padding:.15em .25em}
+ #concert{width:min(36em,92vw)}
+ #concert .simple{display:inline-block;margin:.4em .55em 0}
+ #concert #gigAgain{font-size:1.15em!important}
+ #concert #gigNotes{margin:.55em auto .82em}
+ #gigStats{margin-top:.25em}
+ #concert #pickTrack{display:block;margin:.45em auto 0}
+}
+@media(min-width:850px) and (min-height:531px){
+ .foot .hint{display:block}
+}

@@ -389,3 +389,22 @@ const rainbow=rim(sprite(39,19,({r,oval,c})=>{
  }
  r(12,4,1,4,milk);r(11,5,3,1,milk)
 }),ink)
+
+// ライブ用のマイクと、流れる音符
+const micSprite=rim(sprite(24,25,({oval,line,r})=>{
+ line(2,20,12,10,4,'#76598b');line(2,20,12,10,2,'#a5d7fa')
+ oval(15,8,8,8,'#955e9b');oval(15,7,7,7,'#f47897');oval(14,6,6,5,'#ffaca8')
+ line(9,2,20,13,2,ink);r(14,2,3,2,milk);r(9,9,2,2,milk)
+}),ink)
+const liveNote=rim(sprite(18,20,({oval,r})=>{
+ oval(6,15,5,4,'#d73e77');oval(6,14,5,3,'#ff84a0')
+ r(8,1,3,14,'#ff84a0');r(11,2,4,4,'#ff84a0');r(14,4,3,4,'#ff84a0')
+ r(3,13,4,2,milk);r(9,2,2,6,milk)
+}),ink)
+const speaker=rim(sprite(26,43,({r,oval})=>{
+ r(0,0,26,43,'#40234d');r(2,2,22,39,'#6c4371')
+ for(const [y,radius] of [[10,6],[29,10]]){
+   oval(13,y,radius,radius,'#2d203e');oval(13,y,radius-2,radius-2,'#886394')
+   oval(13,y,radius-3,radius-3,'#422648');oval(13,y,2,2,'#ffd57e')
+ }
+}),ink)

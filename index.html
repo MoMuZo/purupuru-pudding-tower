@@ -24,7 +24,7 @@
 <div class="controls"><div class="actions"><button id="drop" class="box main"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v10h6v3h-3v3h-3v3H9v-3H6v-3H3v-3h6z"/></svg>おとす！</button>
 <button id="cafe" class="box"><canvas id="host"></canvas>注文モード</button>
 <button id="versus" class="box"><span>VS</span>対戦</button></div>
-<div class="foot"><button id="learn" class="box"><canvas id="cloud"></canvas>空の教室</button><div class="hint"><kbd>SPACE</kbd> キーでもOK</div><div class="touch">画面のどこでもタップ</div></div></div>
+<div class="foot"><button id="learn" class="box"><canvas id="cloud"></canvas>空の教室</button><button id="gigButton" class="box"><canvas id="mic"></canvas>プリンライブ</button><div class="hint"><kbd>SPACE</kbd> キーでもOK</div><div class="touch">画面のどこでもタップ</div></div></div>
 <section id="ticket" class="box" aria-live="polite" hidden>
  <canvas id="guest"></canvas>
  <div><b id="guestName"></b><span id="goal"></span>
@@ -131,6 +131,36 @@
  </section>
  <button class="simple" id="leave">タイトルにもどる</button>
 </dialog>
+<section id="gigHud" hidden>
+ <div id="gigScore" class="box"><b id="gigHeight"></b><span id="points"></span></div>
+ <div id="songProgress"><div></div></div>
+ <span id="beatHelp">画面タップ / SPACE</span>
+</section>
+<dialog id="concert" class="box" aria-labelledby="gigTitle">
+ <canvas id="poster"></canvas>
+ <h2 id="gigTitle">プリンライブ</h2>
+ <div id="setList">
+  <div>音符が金の輪に重なったらタップ！<br>リズムにのって積み上げよう。</div>
+  <div id="tracks"></div>
+  <div id="sampler">
+   <label for="mix">BGM</label>
+   <select id="mix">
+    <option>通常</option><option>ゆれピンチ</option><option>つるつる雲</option>
+    <option>まっくら雲</option><option>とっぷう</option><option>対戦</option>
+   </select>
+   <button id="listen">試聴</button>
+  </div>
+ </div>
+ <div id="gigReport" hidden>
+  <strong id="gigTotal"></strong>
+  <div id="gigStats"></div>
+  <div id="gigNotes"></div>
+ </div>
+ <button class="box main" id="gigAgain" hidden></button>
+ <button class="simple" id="pickTrack" hidden>速さを選び直す</button>
+ <button class="simple" id="gigSound"></button>
+ <button class="simple" id="exitGig">タイトルにもどる</button>
+</dialog>
 </main>
-<script src="art.js"></script><script src="cafe.js"></script><script src="duel.js"></script><script src="training.js"></script><script src="game.js"></script><script src="music.js"></script>
+<script src="art.js"></script><script src="cafe.js"></script><script src="duel.js"></script><script src="training.js"></script><script src="live.js"></script><script src="game.js"></script><script src="music.js"></script>
 </html>

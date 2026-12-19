@@ -38,8 +38,9 @@ function tick(out,when,gain){
 // 今の状況から演奏の仕方を決める
 function songMood(){
  if(duel)return {tempo:138,level:12,zone:null,danger:false}
- const n=stack.length,zone=ruleAt(n)
- const danger=wobble/limit>=.7
+ return arrangement(stack.length,ruleAt(stack.length),wobble/limit>=.7)
+}
+function arrangement(n,zone,danger){
  return {tempo:(104+Math.min(n,40))*(zone==='rush'?1.15:1)*(danger?1.1:1),level:n,zone,danger}
 }
 // 8分音符1個ぶんを鳴らす
@@ -78,7 +79,8 @@ function showAudio(){
  b.setAttribute('aria-label',sound?(music?'音楽と効果音':'効果音のみ'):'音なし')
  b.title=b.getAttribute('aria-label')
 }
-$('audio').onclick=()=>{
+$('audio').onclick=e=>{
+ if(gig&&e.detail)$('audio').blur()
  if(sound&&music)music=false
  else if(sound)sound=false
  else sound=music=true

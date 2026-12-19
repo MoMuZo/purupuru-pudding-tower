@@ -107,6 +107,27 @@ async function run(){
      for(let i=0;i<1200&&duel.winner===null;i++)updateRace(1/60)
    })
    assert.equal(await check(()=>duel.winner),1)
+   // 金の実を先にぴったりで取ると、相手の次の2個にしかけが付く。同着ならどちらにも付かない。
+   await check(()=>{
+     updateRace(1.1);$('change').click();$('duo').click();updateRace(2);updateRace(3.1)
+     window.realRandom=Math.random;Math.random=()=>0
+     duel.lanes[0].x=duel.lanes[0].center;raceInput(0);updateRace(.33)
+     Math.random=realRandom
+   })
+   assert.deepEqual(await check(()=>[duel.cherry,duel.lanes[0].hex,duel.lanes[1].hex]),[false,null,{kind:'ice',left:2}])
+   // つるつるのプリンは、進んでいた向きに6だけ滑ってから判定する。
+   await check(()=>{
+     const lane=duel.lanes[1]
+     updateRace(.4);raceInput(1);updateRace(.33);updateRace(.8)
+     window.cursed=lane.curse;lane.x=lane.center;lane.dir=1;lane.state='fall';lane.t=0;updateRace(.33)
+   })
+   assert.deepEqual(await check(()=>[cursed,duel.lanes[1].notice,duel.lanes[1].hex?.left]),['ice','',1])
+   await check(()=>{
+     duel.cherry=true
+     for(const lane of duel.lanes){lane.curse=null;lane.x=lane.center;lane.state='fall';lane.t=0}
+     updateRace(.33)
+   })
+   assert.deepEqual(await check(()=>[duel.cherry,duel.lanes[0].hex,duel.lanes.map(lane=>lane.notice)]),[false,null,['あいこ！','あいこ！']])
    await check(()=>{updateRace(1.1);$('exitRace').click()})
    assert.deepEqual(await check(()=>[duel,stack.length,mode]),[null,0,'move'])
    assert.deepEqual(errors,[])

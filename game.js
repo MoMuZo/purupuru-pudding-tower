@@ -461,3 +461,7 @@ function frame(now){
  last=now;requestAnimationFrame(frame)
 }
 ready=true;requestAnimationFrame(frame)
+// ホーム画面に追加でき、オフラインでも遊べるようにする。ファイルを直接開いたときは使わない
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))
+}

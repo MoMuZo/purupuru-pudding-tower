@@ -78,7 +78,13 @@ function onFruit(){
  return !!side&&Math.abs(aimX()-target()-side*fruitOffset)<=fruitRadius
 }
 function buzz(v){try{navigator.vibrate?.(v)}catch{}}
+let towerGoal=0
+function updateTowerGoal(){
+ $('towerGoal').hidden=!towerGoal
+ if(towerGoal)$('towerGoal').textContent=stack.length>=towerGoal?towerGoal+'段 達成！':'めざせ '+towerGoal+'段　あと'+(towerGoal-stack.length)+'段'
+}
 function reset(nextOrder=null){
+ towerGoal=0;updateTowerGoal()
  lesson=null;zonePatterns=[]
  $('lessonBar').hidden=true
  $('help').setAttribute('aria-label','あそびかた')
@@ -101,7 +107,7 @@ initTraining()
 initLive()
 reset()
 function drop(){
- if(gig||concert.open||duel||match.open||school.open||card.open||mode!=='move'||dialog.open||menu.open)return
+ if(gig||concert.open||duel||match.open||school.open||card.open||photo.open||mode!=='move'||dialog.open||menu.open)return
  slide=slip();ticking=true
  mode='fall';timer=0;tune([620,420,300],.043)
 }
@@ -125,6 +131,7 @@ function panel(end){
  $('choose').textContent='注文を選び直す'
  $('resume').textContent=end?'もういちど':stack.length||order?'つづける':'あそぶ！'
  if(order&&end)orderReceipt()
+ stampResult(dialog,end)
  dialog.returnValue=''
  dialog.showModal()
 }
@@ -147,6 +154,7 @@ dialog.onclose=()=>{
  }else if(end||action==='menu')reset(action==='resume'?order:null)
  document.activeElement.blur()
  if(action==='menu')openMenu()
+ if(action==='card')openCard(selectedGoal)
 }
 canvas.onpointerdown=e=>{
  if(e.button!==0)return
@@ -156,7 +164,7 @@ canvas.onpointerdown=e=>{
 }
 $('drop').onclick=drop
 window.onkeydown=e=>{
- if(match.open||school.open||concert.open||card.open)return
+ if(match.open||school.open||concert.open||card.open||photo.open)return
  if(gig){
    if(e.code==='Escape'){e.preventDefault();pauseGig()}
    if(['Space','Enter'].includes(e.code)&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!(e.target.closest('nav')&&e.target.matches(':focus-visible'))){
@@ -195,6 +203,7 @@ function land(){
  else{combo=0;wobble+=(Math.abs(dx)/(n?17:32))**1.5*1.6*(1+n/20)}
  stack.push(x-sway(n,n+1))
  $('count').textContent=n+1
+ if(towerGoal)updateTowerGoal()
  if(!lesson&&n+1>best){best=n+1;save('best',best);$('best').textContent=best}
  updateTicket()
  if(wobble>=limit){
@@ -301,7 +310,7 @@ function draw(){
  if(gig){drawGig();return}
  if(duel){drawRace();return}
  const center=W/2, floor=.733*H+scroll*P, n=stack.length
- const dest=floor-n*gap*P, start=(n||order ? (portrait&&H/dpr<655 ? .35 : .312) : portrait ? .48 : .445)*H
+ const dest=floor-n*gap*P, start=(n||order||towerGoal ? (portrait&&H/dpr<655 ? .35 : .312) : portrait ? .48 : .445)*H
  const put=(s,x,y,k=P,a=1,b=1)=>ctx.drawImage(s,Math.round(x-s.width*k*a/2),Math.round(y-s.height*k*b/2),Math.round(s.width*k*a),Math.round(s.height*k*b))
  ctx.drawImage(background,0,0,W,H)
  function glitter(x,y,k,delay=0){put(shine,x,y,k*(.81+.19*Math.sin(clock*3+delay)))}
@@ -317,7 +326,7 @@ function draw(){
    ctx.globalAlpha=1
  }
  if(delivered){drawDelivery(put);return}
- if(!n&&!order){
+ if(!n&&!order&&!towerGoal){
    const t=$('title').getBoundingClientRect(),y=(t.top+t.height*.5)*dpr,tw=t.width*dpr
    for(let i of [-1,1]){
     put(star,center+i*tw*.528,y-3*P,P*.87)
@@ -440,7 +449,7 @@ function draw(){
 }
 let last=0
 function frame(now){
- if(!dialog.open&&!menu.open&&!match.open&&!school.open&&!concert.open&&!document.hidden){
+ if(!dialog.open&&!menu.open&&!match.open&&!school.open&&!concert.open&&!card.open&&!photo.open&&!document.hidden){
    const dt=Math.min(.05,(now-last)/1000)
    if(gig)advanceGig()
    else if(duel)updateRace(dt)

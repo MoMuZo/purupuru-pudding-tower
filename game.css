@@ -448,26 +448,68 @@ dialog button{font-size:1.4em!important;margin:auto}
 #stampCount{position:absolute;right:-.45em;bottom:-.4em;min-width:1.5em;padding:0 .2em;font-size:clamp(11px,1.7dvh,15px);line-height:1.5;background:var(--ink);color:#fff9e8;-webkit-text-stroke:0;text-align:center}
 #stamps.fresh #stampCount{background:#ff596e;animation:alarm .5s steps(2) infinite}
 body[class]:not([class='']) #stamps{display:none}
-#card{padding:1.05em 1.1em 1.15em;max-height:92dvh;overflow:auto;width:24em}
-#card h2{margin:.15em 0 .12em}
-#card h3{font-size:1em;margin:.9em auto .4em}
-#stampGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em}
-#stampGrid div{background:#fff3dc;border:2px dashed #cdb29a;padding:.4em .1em .3em;font-size:.82em;line-height:1.35}
-#stampGrid canvas{width:2.3em;margin:0 auto .2em;filter:grayscale(1) brightness(1.15);opacity:.35}
-#stampGrid .got{background:#ffe9a8;border:2px solid var(--ink)}
-#stampGrid .got canvas{filter:none;opacity:1}
+#card{padding:1em;max-height:93dvh;overflow:auto;width:25em;font-size:clamp(14px,min(3.9vw,2.12dvh),20px)}
+#card h2{font-size:1.42em;margin:0;outline:none}
+#cardCount{background:var(--ink);color:#fff6bf;font-size:.74em;padding:.04em .4em;vertical-align:.1em}
+#nextTaste{color:#ac3041;font-size:.95em;margin:.32em auto .78em}
+#stampGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em}
+#stampGrid button{width:100%;height:4.6em;gap:.24em;background:#fff3dc;border:2px dashed #c99d82;padding:.1em .12em;font-size:.86em!important;line-height:1.38;white-space:nowrap}
+#stampGrid canvas{width:2.38em;max-height:2.45em;object-fit:contain}
+#stampGrid .got{background:#ffe9a8;border:2px solid #b2743e}
+#stampGrid .got canvas{width:1.88em}
+#stampGrid button[aria-pressed=true]{border:2px solid #a73855;background:#ffced3;box-shadow:0 2px #a73855}
 #stampGrid .pop canvas{animation:stamp .5s .15s backwards}
-@keyframes stamp{0%{transform:scale(2.6) rotate(-25deg);opacity:0}70%{transform:scale(.85)}}
-#tastes{display:flex;justify-content:center;gap:.4em}
-#tastes button{font-size:.86em!important;display:flex;flex-direction:column;background:#fff7eb;width:5.4em;min-width:0;gap:.16em;border:2px solid #cdb29a;padding:.28em 0;margin:0}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-25deg);opacity:0}70%{transform:scale(.85)}}
+#card button:focus-visible{outline-width:2px;outline-offset:1px}
+#nextGoal{display:grid;grid-template-columns:3em 1fr auto;align-items:center;gap:.6em .5em;margin:.88em auto .67em;background:#daf4ee;border:2px solid;padding:.55em .7em;text-align:left}
+#nextIcon{width:100%;max-height:3em;object-fit:contain}
+#nextTitle{font-size:1em}
+#nextRecord{font-size:.89em}
+#nextHint{grid-column:1/-1;font-size:.9em;line-height:1.34;text-align:center}
+#tryGoal{background:#ff838f;padding:.64em .65em;font-size:1em!important;-webkit-text-stroke:.06em}
+#card h3{margin:.45em auto .36em;font-size:1em}
+#tastes{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em}
+#tastes button{font-size:.86em!important;display:flex;flex-direction:column;background:#fff7eb;width:100%;min-width:0;gap:.16em;border:2px solid #cdb29a;padding:.28em 0;margin:0}
 #tastes [aria-pressed=true]{border-color:var(--ink);background:#ffdf71}
-#tastes :disabled{cursor:default;color:#a08777}
+#tastes :disabled{cursor:default;color:#8b6d57}
 #tastes :disabled canvas{filter:grayscale(1) brightness(.75);opacity:.5}
 #tastes canvas{width:2.6em}
-@media(max-width:420px){#card{padding-inline:.6em;font-size:clamp(13px,3.7vw,16px)}}
-@media(max-height:520px) and (min-aspect-ratio:3/2){
- #card{width:min(94vw,44em);padding:.5em 1em .6em}
- #stampGrid{grid-template-columns:repeat(6,1fr)}
+#card .simple{display:inline-flex;margin:.66em .55em 0}
+#towerGoal{position:absolute;bottom:4dvh;left:50%;transform:translateX(-50%);background:#ffebaa;padding:.48em 1em;font-size:clamp(14px,2.5dvh,22px);white-space:nowrap;pointer-events:none}
+dialog .stampReturn.earned{color:#9b2a3f;background:#ffe794;padding:.22em .62em;text-decoration:none;border:2px solid}
+#photo{width:min(87vw,62dvh,28em);max-height:94dvh;overflow:auto;padding:.7em}
+#print{width:100%}
+#download{display:inline-block;background:#ffcc62;padding:.5em 1.2em;margin-top:.72em;color:inherit;text-decoration:none}
+#photoBack{margin-top:.6em}
+@media(max-width:365px){
+ #card{font-size:13px;padding:.6em}
+ #stampGrid canvas{width:1.94em}
+ #nextGoal{padding:.42em}
+}
+@media(max-height:660px){
+ #card{padding:.58em}
  #card h3{display:none}
- #tastes{margin-top:.6em}
+ #stampGrid button{height:3.78em}
+ #nextGoal{margin:.52em auto;gap:.27em .46em}
+ #nextTaste{margin:.16em auto .4em}
+}
+@media(min-width:740px),(max-height:540px) and (min-aspect-ratio:3/2){
+ #card{width:min(94vw,47em)}
+ #cardBody{display:grid;grid-template-columns:1.12fr 1fr;gap:1em;align-items:center}
+ #nextGoal{margin:0 auto .5em}
+ #cardActions{min-width:0}
+ #stampGrid button{height:4.38em}
+}
+@media(max-height:380px) and (min-aspect-ratio:3/2){
+ #card{font-size:13px}
+ #stampGrid canvas{width:1.75em}
+ #tastes button{font-size:.77em!important;white-space:nowrap}
+ #stampGrid button{height:3.93em}
+ #cardBody{gap:.68em}
+ #card .simple{margin:.4em .32em 0}
+ #photo{width:min(78vh,88vw)}
+ #print{max-height:56dvh;object-fit:contain}
+}
+@media(prefers-reduced-motion:reduce){
+ #stampGrid .pop canvas,#stamps.fresh #stampCount{animation:none}
 }

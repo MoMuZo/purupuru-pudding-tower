@@ -75,12 +75,29 @@
  <button class="simple" id="exitRace">タイトルにもどる</button>
 </dialog>
 <dialog id="card" aria-labelledby="cardTitle" class="box">
- <h2 id="cardTitle">スタンプカード</h2>
- <div class="subtitle">いろんな遊びで集めよう！　<b id="cardCount"></b></div>
- <div id="stampGrid"></div>
- <h3>プリンの味</h3>
- <div id="tastes"></div>
- <button id="closeCard" class="simple">タイトルにもどる</button>
+ <h2 id="cardTitle" tabindex="-1">スタンプカード　<b id="cardCount"></b></h2>
+ <div id="nextTaste"></div>
+ <div id="cardBody">
+  <div id="stampGrid" aria-label="目標を選ぶ"></div>
+  <div id="cardActions">
+   <div id="nextGoal" aria-live="polite">
+    <canvas id="nextIcon"></canvas>
+    <div><b id="nextTitle"></b><div id="nextRecord"></div><div class="track"><i id="nextBar"></i></div></div>
+    <button id="tryGoal" class="box"></button>
+    <small id="nextHint"></small>
+   </div>
+   <h3>プリンの味</h3>
+   <div id="tastes"></div>
+   <button id="photoLink" class="simple" hidden>記念写真</button>
+   <button id="closeCard" class="simple">タイトルにもどる</button>
+  </div>
+ </div>
+</dialog>
+<div id="towerGoal" class="box" hidden></div>
+<dialog id="photo" class="box" aria-label="みんなの記念写真">
+ <canvas id="print" width="960" height="1080"></canvas>
+ <a id="download" class="box" download="pudding-cafe.png">写真を保存</a>
+ <button class="simple" id="photoBack">カードにもどる</button>
 </dialog>
 <dialog id="menu" aria-labelledby="menuTitle" class="box">
  <h2 id="menuTitle">きょうの注文</h2>

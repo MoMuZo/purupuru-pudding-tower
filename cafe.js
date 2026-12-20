@@ -50,6 +50,10 @@ function switchShelf(show){
  menu.querySelector('.subtitle').hidden=show
  menu.scrollTop=0
 }
+function startOrder(o){
+ menu.close();reset(o)
+ tune([523,659,784],.08,.2)
+}
 function renderMenu(){
  $('orders').replaceChildren()
  orders.forEach((o,i)=>{
@@ -58,11 +62,7 @@ function renderMenu(){
    b.innerHTML='<canvas></canvas><span><b>'+o.name+'　'+o.goal+'段'+(o.tag?'<u>'+o.tag+'</u>':'')+'</b><small>'+o.wish+'</small></span><em>'+['挑戦','クリア','金メダル'][medals[i]]+'</em>'
    copy(b.firstChild,customers[i][+!!medals[i]])
    b.dataset.rank=medals[i]
-   b.onclick=()=>{
-     menu.close()
-     reset(o)
-     tune([523,659,784],.08,.2)
-   }
+   b.onclick=()=>startOrder(o)
    $('orders').append(b)
  })
  $('showHats').hidden=!medals.includes(2)&&!hasRainbow()

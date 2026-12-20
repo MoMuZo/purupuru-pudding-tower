@@ -24,6 +24,7 @@ function initTraining(){
  }
 }
 function showCourses(){
+ stampResult(school,false)
  reset()
  $('schoolTitle').textContent='空の教室'
  $('courses').hidden=false
@@ -125,6 +126,7 @@ function reviewLesson(end){
  if(!earned&&hasRainbow())$('advice').textContent='3種類突破！ 虹の雲をつけたよ！'
  $('practiceAgain').textContent=end?'もういちど':'つづける'
  $('switchSpeed').textContent=slow?'同じ動きで本番の速さへ':'同じ動きでゆっくり練習'
+ stampResult(school,end)
  school.showModal()
  $('practiceAgain').focus({preventScroll:true})
  school.scrollTop=0

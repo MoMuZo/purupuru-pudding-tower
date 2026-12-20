@@ -81,6 +81,7 @@ function raceDialog(view){
    copy('champ',w===2?trophy:w===0?berry[1]:duel.bot?customers[duel.bot.guest][1]:frost[1])
    $('standings').textContent='1P　'+a.pile.length+' 対 '+b.pile.length+'　'+duel.other+'\n'+duel.elapsed.toFixed(1)+'秒で決着！'
  }
+ stampResult(match,result)
  if(!match.open)match.showModal()
  if(select)$('bots').firstChild.focus({preventScroll:true})
  else $('again').focus({preventScroll:true})

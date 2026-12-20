@@ -101,6 +101,7 @@ function gigPanel(view){
      const m=document.createElement('i');m.className=grade;return m
    }))
  }
+ stampResult(concert,result)
  if(!concert.open)concert.showModal()
  const focus=select?$('tracks').firstChild:$('gigAgain')
  focus.focus({preventScroll:true});concert.scrollTop=0
